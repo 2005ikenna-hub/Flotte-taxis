@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Véhicule')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4" style="max-width: 700px">
+    <h1 class="h3 mb-3" th:text="${vehicule.id == null ? 'Ajouter un véhicule' : 'Modifier le véhicule'}"></h1>
+    <form th:object="${vehicule}" th:action="@{/vehicules}" method="post" enctype="multipart/form-data">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <input type="hidden" th:field="*{id}">
+        <div class="photo-upload-panel mb-4">
+            <label class="form-label" for="photo">Photo du véhicule</label>
+            <div class="photo-upload-preview" th:if="${photoActuelle != null}">
+                <img th:src="@{/uploads/{filename}(filename=${photoActuelle})}"
+                     th:alt="${'Photo du véhicule ' + vehicule.marque + ' ' + vehicule.modele}">
+                <span>Photo actuelle — sélectionnez une nouvelle image pour la remplacer.</span>
+            </div>
+            <p class="form-text" th:if="${photoActuelle == null}">Aucune photo personnelle. Une image illustrative par marque reste affichée dans la liste.</p>
+            <input class="form-control" id="photo" name="photo" type="file"
+                   accept="image/jpeg,image/png,.jpg,.jpeg,.png">
+            <div class="text-danger small mt-2" th:if="${photoError}" th:text="${photoError}"></div>
+            <div class="form-text">JPG ou PNG, 5 Mo maximum.</div>
+        </div>
+        <div class="mb-3"><label class="form-label">Immatriculation</label><input class="form-control" th:field="*{immatriculation}"><div class="text-danger" th:errors="*{immatriculation}"></div></div>
+        <div class="mb-3"><label class="form-label">Marque</label><input class="form-control" th:field="*{marque}"><div class="text-danger" th:errors="*{marque}"></div></div>
+        <div class="mb-3"><label class="form-label">Modèle</label><input class="form-control" th:field="*{modele}"><div class="text-danger" th:errors="*{modele}"></div></div>
+        <div class="row">
+            <div class="col-md-4 mb-3"><label class="form-label">Année</label><input class="form-control" type="number" th:field="*{annee}"></div>
+            <div class="col-md-4 mb-3"><label class="form-label">Kilométrage</label><input class="form-control" type="number" th:field="*{kilometrage}"></div>
+            <div class="col-md-4 mb-3"><label class="form-label">Statut</label><select class="form-select" th:field="*{statut}"><option th:each="s : ${statuts}" th:value="${s}" th:text="${s}"></option></select></div>
+        </div>
+        <button class="btn btn-primary">Enregistrer</button>
+        <a class="btn btn-secondary" th:href="@{/vehicules}">Annuler</a>
+    </form>
+</main>
+</body>
+</html>

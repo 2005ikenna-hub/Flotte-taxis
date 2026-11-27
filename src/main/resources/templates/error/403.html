@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Accès refusé')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-5 text-center">
+    <h1 class="display-4 fw-bold">403</h1>
+    <h2 class="h4">Accès refusé</h2>
+    <p class="text-secondary" th:text="${message}">Vous n'avez pas les droits nécessaires.</p>
+    <a class="btn btn-primary" th:href="@{/}">Retour au tableau de bord</a>
+</main>
+</body>
+</html>

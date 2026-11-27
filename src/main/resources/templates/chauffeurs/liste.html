@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Chauffeurs')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="h3">Chauffeurs</h1>
+        <a class="btn btn-primary" th:href="@{/chauffeurs/nouveau}">Ajouter</a>
+    </div>
+    <form class="row g-2 mb-3">
+        <div class="col-sm-8"><input class="form-control" name="recherche" th:value="${recherche}" placeholder="Nom ou prénom"></div>
+        <div class="col-sm-4"><button class="btn btn-outline-secondary w-100">Rechercher</button></div>
+    </form>
+    <div class="table-responsive">
+        <table class="table table-striped align-middle">
+            <thead><tr><th>Photo</th><th>Nom</th><th>Prénom</th><th>Téléphone</th><th>Permis</th><th>Compte</th><th>Actif</th><th>Actions</th></tr></thead>
+            <tbody>
+            <tr th:each="c : ${chauffeurs.content}">
+                <td class="driver-image-cell">
+                    <img th:if="${c.photoFilename != null}"
+                         th:src="@{/uploads/{filename}(filename=${c.photoFilename})}"
+                         th:alt="${'Photo de ' + c.prenom + ' ' + c.nom}"
+                         class="driver-image" loading="lazy" decoding="async">
+                    <span th:unless="${c.photoFilename != null}" class="driver-avatar-placeholder"
+                          th:text="${#strings.substring(c.prenom, 0, 1) + #strings.substring(c.nom, 0, 1)}"
+                          aria-hidden="true"></span>
+                </td>
+                <td th:text="${c.nom}"></td><td th:text="${c.prenom}"></td>
+                <td th:text="${c.telephone}"></td><td th:text="${c.numeroPermis}"></td><td th:text="${c.nomUtilisateur ?: '—'}"></td>
+                <td><span th:text="${c.actif ? 'Oui' : 'Non'}"></span></td>
+                <td>
+                    <a class="btn btn-sm btn-outline-primary" th:href="@{/chauffeurs/{id}/modifier(id=${c.id})}">Modifier</a>
+                    <form class="d-inline" th:action="@{/chauffeurs/{id}/supprimer(id=${c.id})}" method="post"
+                          onsubmit="return confirm('Confirmer la suppression ?');">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <button class="btn btn-sm btn-outline-danger">Supprimer</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+    <nav th:if="${chauffeurs.totalPages > 1}">
+        <ul class="pagination">
+            <li class="page-item" th:classappend="${chauffeurs.first} ? 'disabled'">
+                <a class="page-link" th:href="@{/chauffeurs(page=${chauffeurs.number - 1},recherche=${recherche})}">Précédent</a>
+            </li>
+            <li class="page-item" th:classappend="${chauffeurs.last} ? 'disabled'">
+                <a class="page-link" th:href="@{/chauffeurs(page=${chauffeurs.number + 1},recherche=${recherche})}">Suivant</a>
+            </li>
+        </ul>
+    </nav>
+</main>
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Compteur passagers')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+        <div>
+            <a class="small text-secondary" th:href="@{/courses}">&larr; Retour aux courses</a>
+            <h1 class="h3 mt-2 mb-1">Compteur de passagers</h1>
+            <p class="text-secondary mb-0">
+                Course <strong th:text="${course.depart + ' → ' + course.arrivee}"></strong>
+                · Véhicule <strong th:text="${course.vehicule.immatriculation}"></strong>
+            </p>
+        </div>
+        <span class="badge rounded-pill text-bg-warning px-3 py-2">Simulation</span>
+    </div>
+
+    <div th:if="${message}" class="alert alert-success" role="status" th:text="${message}"></div>
+    <div th:if="${erreur}" class="alert alert-danger" role="alert" th:text="${erreur}"></div>
+    <div class="alert alert-info border-0">
+        Simulation manuelle des capteurs : indique une entrée ou une sortie à la porte utilisée.
+        Le compteur physique ESP32 pourra remplacer ces boutons plus tard.
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card passenger-counter h-100"><div class="card-body">
+                <p class="text-secondary mb-2">Passagers transportés</p>
+                <strong class="passenger-number" th:text="${course.passagersTransportes}">0</strong>
+                <p class="small text-secondary mb-0">Total des entrées enregistrées</p>
+            </div></div>
+        </div>
+        <div class="col-md-4">
+            <div class="card passenger-counter h-100"><div class="card-body">
+                <p class="text-secondary mb-2">À bord actuellement</p>
+                <strong class="passenger-number" th:text="${course.passagersALord}">0</strong>
+                <p class="small text-secondary mb-0">Entrées moins sorties</p>
+            </div></div>
+        </div>
+        <div class="col-md-4">
+            <div class="card passenger-counter h-100"><div class="card-body">
+                <p class="text-secondary mb-2">Sorties enregistrées</p>
+                <strong class="passenger-number" th:text="${course.passagersSortis}">0</strong>
+                <p class="small text-secondary mb-0">Passagers descendus</p>
+            </div></div>
+        </div>
+    </div>
+
+    <h2 class="h5 mb-3">Simuler un passage par porte</h2>
+    <div class="row g-3 mb-4">
+        <div class="col-lg-4" th:each="porte : ${portes}">
+            <section class="card door-card h-100">
+                <div class="card-body">
+                    <h3 class="h6 mb-3" th:text="${porte.libelle}"></h3>
+                    <div class="d-grid gap-2">
+                        <form th:action="@{/courses/{id}/compteur(id=${course.id})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                            <input type="hidden" name="porte" th:value="${porte}">
+                            <input type="hidden" name="direction" value="ENTREE">
+                            <button class="btn btn-primary w-100" type="submit">＋ Enregistrer une entrée</button>
+                        </form>
+                        <form th:action="@{/courses/{id}/compteur(id=${course.id})}" method="post">
+                            <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                            <input type="hidden" name="porte" th:value="${porte}">
+                            <input type="hidden" name="direction" value="SORTIE">
+                            <button class="btn btn-outline-dark w-100" type="submit">− Enregistrer une sortie</button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <h2 class="h5 mb-3">Historique des passages</h2>
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead><tr><th>Heure</th><th>Porte</th><th>Mouvement</th><th>Enregistré par</th></tr></thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(evenements)}"><td colspan="4" class="text-center text-secondary py-4">Aucun passage enregistré pour cette course.</td></tr>
+            <tr th:each="event : ${evenements}">
+                <td th:text="${#temporals.format(event.dateHeure, 'dd/MM/yyyy HH:mm:ss')}"></td>
+                <td th:text="${event.porte.libelle}"></td>
+                <td><span th:class="${event.direction.name() == 'ENTREE' ? 'badge text-bg-success' : 'badge text-bg-secondary'}"
+                          th:text="${event.direction.libelle}"></span></td>
+                <td th:text="${event.enregistrePar}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

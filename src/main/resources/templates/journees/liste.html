@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Journées de conduite')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <div class="dashboard-header d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+            <p class="text-uppercase small fw-bold text-secondary mb-1">Départ et retour des taxis</p>
+            <h1 class="h3 mb-0">Journées de conduite</h1>
+        </div>
+        <span class="badge rounded-pill text-bg-warning px-3 py-2"
+              th:text="${journeesEnCours.size() + ' véhicule(s) en circulation'}"></span>
+    </div>
+
+    <div th:if="${message}" class="alert alert-success" role="status" th:text="${message}"></div>
+    <div th:if="${erreur}" class="alert alert-danger" role="alert" th:text="${erreur}"></div>
+
+    <section class="card mb-4">
+        <div class="card-body">
+            <h2 class="h5 mb-3">Déclarer un départ</h2>
+            <p class="text-secondary small">
+                Saisissez les valeurs affichées au tableau de bord du véhicule. Un email de départ est envoyé si SMTP est configuré.
+            </p>
+            <form th:object="${demarrageForm}" th:action="@{/journees/demarrer}" method="post">
+                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                <div class="row g-3 align-items-end">
+                    <div class="col-md-3">
+                        <label class="form-label">Chauffeur</label>
+                        <select class="form-select" th:field="*{chauffeurId}" required>
+                            <option value="">Choisir…</option>
+                            <option th:each="c : ${chauffeurs}" th:value="${c.id}"
+                                    th:text="${c.prenom + ' ' + c.nom}" th:disabled="${!c.actif}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-3">
+                        <label class="form-label">Véhicule</label>
+                        <select class="form-select" th:field="*{vehiculeId}" required>
+                            <option value="">Choisir…</option>
+                            <option th:each="v : ${vehicules}" th:value="${v.id}"
+                                    th:text="${v.immatriculation + ' — ' + v.marque + ' ' + v.modele}"
+                                    th:disabled="${v.statut.name() == 'EN_MAINTENANCE' or v.statut.name() == 'HORS_SERVICE'}"></option>
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Kilométrage départ</label>
+                        <input class="form-control" type="number" min="0" th:field="*{kilometrageDepart}" required>
+                    </div>
+                    <div class="col-md-2">
+                        <label class="form-label">Carburant départ (%)</label>
+                        <input class="form-control" type="number" min="0" max="100" th:field="*{carburantDepart}" required>
+                    </div>
+                    <div class="col-md-2 d-grid">
+                        <button class="btn btn-primary" type="submit">Démarrer</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </section>
+
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div>
+            <h2 class="h5 mb-1">En circulation</h2>
+            <p class="small text-secondary mb-0">La recette brute est calculée à partir des tarifs des courses enregistrées.</p>
+        </div>
+    </div>
+    <div class="table-responsive mb-4">
+        <table class="table table-striped">
+            <thead><tr><th>Chauffeur</th><th>Véhicule</th><th>Départ</th><th>Km initial</th><th>Carburant</th><th>Recette brute</th><th>Retour</th></tr></thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(journeesEnCours)}">
+                <td colspan="7" class="text-center text-secondary py-4">Aucun véhicule n’est actuellement en circulation.</td>
+            </tr>
+            <tr th:each="j : ${journeesEnCours}">
+                <td th:text="${j.chauffeur.prenom + ' ' + j.chauffeur.nom}"></td>
+                <td th:text="${j.vehicule.immatriculation + ' — ' + j.vehicule.marque + ' ' + j.vehicule.modele}"></td>
+                <td th:text="${#temporals.format(j.dateDebut, 'dd/MM/yyyy HH:mm')}"></td>
+                <td th:text="${j.kilometrageDepart + ' km'}"></td>
+                <td th:text="${j.carburantDepart + ' %'}"></td>
+                <td>
+                    <strong class="daily-revenue-value"
+                            th:text="${#numbers.formatDecimal(recettesParJournee[j.id], 1, 'POINT', 2, 'COMMA') + ' FCFA'}">0,00 FCFA</strong>
+                </td>
+                <td>
+                    <form class="d-flex gap-2 align-items-center" th:action="@{/journees/{id}/terminer(id=${j.id})}" method="post">
+                        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+                        <input class="form-control form-control-sm" style="max-width: 130px" type="number" min="0"
+                               name="kilometrageFin" placeholder="Km retour" required>
+                        <input class="form-control form-control-sm" style="max-width: 120px" type="number" min="0" max="100"
+                               name="carburantFin" placeholder="Carburant %" required>
+                        <button class="btn btn-sm btn-dark text-nowrap" type="submit"
+                                onclick="return confirm('Clôturer la journée et envoyer le bilan ?')">Clôturer</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <h2 class="h5 mb-3">Historique et bilans</h2>
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead><tr><th>Journée</th><th>Chauffeur</th><th>Véhicule</th><th>Km départ → retour</th><th>Parcourus</th><th>Courses</th><th>Recette brute</th><th>Passagers</th><th>Carburant</th></tr></thead>
+            <tbody>
+            <tr th:if="${#lists.isEmpty(journees)}">
+                <td colspan="9" class="text-center text-secondary py-4">Aucun historique pour le moment.</td>
+            </tr>
+            <tr th:each="j : ${journees}">
+                <td th:text="${#temporals.format(j.dateDebut, 'dd/MM/yyyy')}"></td>
+                <td th:text="${j.chauffeur.prenom + ' ' + j.chauffeur.nom}"></td>
+                <td th:text="${j.vehicule.immatriculation}"></td>
+                <td th:text="${j.kilometrageDepart + ' → ' + (j.kilometrageFin == null ? '—' : j.kilometrageFin) + ' km'}"></td>
+                <td th:text="${j.kilometresParcourus == null ? 'En cours' : j.kilometresParcourus + ' km'}"></td>
+                <td th:text="${j.nombreCourses}"></td>
+                <td><strong class="daily-revenue-value"
+                            th:text="${#numbers.formatDecimal(recettesParJournee[j.id], 1, 'POINT', 2, 'COMMA') + ' FCFA'}">0,00 FCFA</strong></td>
+                <td th:text="${j.passagersTransportes}"></td>
+                <td th:text="${j.carburantDepart + ' % → ' + (j.carburantFin == null ? '—' : j.carburantFin + ' %')}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Erreur 404')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-5 text-center">
+    <h1>404</h1>
+    <p th:text="${message ?: 'Ressource introuvable.'}"></p>
+    <a class="btn btn-primary" th:href="@{/}">Retour au tableau de bord</a>
+</main>
+</body>
+</html>

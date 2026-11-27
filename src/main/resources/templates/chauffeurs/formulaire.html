@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Chauffeur')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4" style="max-width: 700px">
+    <h1 class="h3 mb-3" th:text="${chauffeur.id == null ? 'Ajouter un chauffeur' : 'Modifier le chauffeur'}"></h1>
+    <form th:object="${chauffeur}" th:action="@{/chauffeurs}" method="post" enctype="multipart/form-data">
+        <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
+        <input type="hidden" th:field="*{id}">
+        <div class="photo-upload-panel mb-4">
+            <label class="form-label" for="photo">Photo du chauffeur</label>
+            <div class="photo-upload-preview" th:if="${photoActuelle != null}">
+                <img th:src="@{/uploads/{filename}(filename=${photoActuelle})}"
+                     th:alt="${'Photo de ' + chauffeur.prenom + ' ' + chauffeur.nom}">
+                <span>Photo actuelle — sélectionnez une nouvelle image pour la remplacer.</span>
+            </div>
+            <p class="form-text" th:if="${photoActuelle == null}">Aucune photo ajoutée pour le moment.</p>
+            <input class="form-control" id="photo" name="photo" type="file"
+                   accept="image/jpeg,image/png,.jpg,.jpeg,.png">
+            <div class="text-danger small mt-2" th:if="${photoError}" th:text="${photoError}"></div>
+            <div class="form-text">JPG ou PNG, 5 Mo maximum.</div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Nom</label>
+            <input class="form-control" th:field="*{nom}">
+            <div class="text-danger" th:errors="*{nom}"></div>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Prénom</label>
+            <input class="form-control" th:field="*{prenom}">
+            <div class="text-danger" th:errors="*{prenom}"></div>
+        </div>
+        <div class="mb-3"><label class="form-label">Téléphone</label><input class="form-control" th:field="*{telephone}"></div>
+        <div class="mb-3"><label class="form-label">Numéro de permis</label><input class="form-control" th:field="*{numeroPermis}"></div>
+        <div class="mb-3">
+            <label class="form-label">Compte de connexion du chauffeur</label>
+            <input class="form-control" th:field="*{nomUtilisateur}" placeholder="Ex. chauffeur">
+            <div class="form-text">Lie ce profil à son compte afin qu’il ne puisse démarrer que sa propre journée.</div>
+        </div>
+        <div class="form-check mb-3"><input class="form-check-input" type="checkbox" th:field="*{actif}"><label class="form-check-label">Actif</label></div>
+        <button class="btn btn-primary">Enregistrer</button>
+        <a class="btn btn-secondary" th:href="@{/chauffeurs}">Annuler</a>
+    </form>
+</main>
+</body>
+</html>
