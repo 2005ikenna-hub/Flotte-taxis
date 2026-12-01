@@ -4,9 +4,11 @@
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 <main class="container py-4" style="max-width: 700px">
-    <h1 class="h3 mb-3">Planifier une maintenance</h1>
+    <h1 class="h3 mb-3" th:text="${maintenance.id == null ? 'Planifier une maintenance' : 'Modifier une maintenance'}"></h1>
     <div th:if="${erreur}" class="alert alert-danger" th:text="${erreur}"></div>
-    <form th:object="${maintenance}" th:action="@{/maintenances}" method="post">
+    <form th:object="${maintenance}"
+          th:action="${maintenance.id == null ? '/maintenances' : '/maintenances/' + maintenance.id + '/modifier'}"
+          method="post">
         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
         <div class="mb-3"><label class="form-label">Véhicule</label><select class="form-select" th:field="*{vehicule}"><option th:each="v : ${vehicules}" th:value="${v.id}" th:text="${v.immatriculation + ' - ' + v.marque}"></option></select></div>
         <div class="mb-3"><label class="form-label">Description</label><textarea class="form-control" th:field="*{description}" required></textarea></div>

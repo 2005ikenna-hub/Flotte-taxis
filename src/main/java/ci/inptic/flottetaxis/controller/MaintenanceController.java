@@ -5,6 +5,9 @@ import ci.inptic.flottetaxis.entity.StatutVehicule;
 import ci.inptic.flottetaxis.repository.MaintenanceRepository;
 import ci.inptic.flottetaxis.repository.VehiculeRepository;
 import ci.inptic.flottetaxis.service.MaintenanceService;
+import ci.inptic.flottetaxis.service.JournalActionService;
+import org.springframework.security.core.Authentication;
+import org.springframework.validation.BindingResult;
 import org.springframework.stereotype.Controller;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.ui.Model;
@@ -17,12 +20,15 @@ public class MaintenanceController {
     private final MaintenanceRepository repository;
     private final MaintenanceService service;
     private final VehiculeRepository vehiculeRepository;
+    private final JournalActionService journalActionService;
 
     public MaintenanceController(MaintenanceRepository repository, MaintenanceService service,
-                                 VehiculeRepository vehiculeRepository) {
+                                 VehiculeRepository vehiculeRepository,
+                                 JournalActionService journalActionService) {
         this.repository = repository;
         this.service = service;
         this.vehiculeRepository = vehiculeRepository;
+        this.journalActionService = journalActionService;
     }
 
     @GetMapping
@@ -39,7 +45,9 @@ public class MaintenanceController {
     }
 
     @PostMapping
-    public String enregistrer(@ModelAttribute("maintenance") Maintenance maintenance, Model model) {
+    public String enregistrer(@ModelAttribute("maintenance") Maintenance maintenance, Model model,
+                              Authentication authentication) {
+        boolean modification = maintenance.getId() != null;
         if (maintenance.getVehicule() != null
                 && maintenance.getVehicule().getStatut() == StatutVehicule.EN_MAINTENANCE) {
             model.addAttribute("maintenance", maintenance);
@@ -48,14 +56,60 @@ public class MaintenanceController {
             return "maintenances/formulaire";
         }
         service.planifier(maintenance);
+        journalActionService.enregistrer(authentication.getName(),
+                modification ? "Modification" : "Création",
+                "Maintenance #" + maintenance.getId());
         return "redirect:/maintenances";
     }
 
     @PostMapping("/{id}/terminer")
-    public String terminer(@PathVariable Long id) {
+    public String terminer(@PathVariable Long id, Authentication authentication) {
         Maintenance maintenance = repository.findById(id).orElseThrow();
         maintenance.setDateFin(java.time.LocalDate.now());
         service.terminer(maintenance);
+        journalActionService.enregistrer(authentication.getName(), "Clôture", "Maintenance #" + id);
+        return "redirect:/maintenances";
+    }
+
+    @GetMapping("/{id}/modifier")
+    public String modifier(@PathVariable Long id, Model model) {
+        model.addAttribute("maintenance", repository.findById(id).orElseThrow());
+        model.addAttribute("vehicules", vehiculeRepository.findAll());
+        return "maintenances/formulaire";
+    }
+
+    @PostMapping("/{id}/modifier")
+    public String modifier(@PathVariable Long id, @ModelAttribute("maintenance") Maintenance maintenance,
+                           BindingResult result, Model model, Authentication authentication) {
+        maintenance.setId(id);
+        if (maintenance.getVehicule() != null
+                && maintenance.getVehicule().getStatut() == StatutVehicule.EN_MAINTENANCE
+                && maintenance.getDateFin() == null) {
+            Maintenance existante = repository.findById(id).orElseThrow();
+            if (existante.getVehicule() == null
+                    || !existante.getVehicule().getId().equals(maintenance.getVehicule().getId())) {
+                model.addAttribute("maintenance", maintenance);
+                model.addAttribute("vehicules", vehiculeRepository.findAll());
+                model.addAttribute("erreur", "Ce véhicule est déjà en maintenance.");
+                return "maintenances/formulaire";
+            }
+        }
+        service.planifier(maintenance);
+        journalActionService.enregistrer(authentication.getName(), "Modification", "Maintenance #" + id);
+        return "redirect:/maintenances";
+    }
+
+    @PostMapping("/{id}/supprimer")
+    public String supprimer(@PathVariable Long id, Authentication authentication) {
+        Maintenance maintenance = repository.findById(id).orElseThrow();
+        if (maintenance.getVehicule() != null
+                && maintenance.getDateFin() == null
+                && maintenance.getVehicule().getStatut() == StatutVehicule.EN_MAINTENANCE) {
+            maintenance.getVehicule().setStatut(StatutVehicule.DISPONIBLE);
+            vehiculeRepository.save(maintenance.getVehicule());
+        }
+        repository.delete(maintenance);
+        journalActionService.enregistrer(authentication.getName(), "Suppression", "Maintenance #" + id);
         return "redirect:/maintenances";
     }
 }

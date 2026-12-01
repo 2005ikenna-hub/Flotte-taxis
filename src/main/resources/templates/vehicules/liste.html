@@ -14,7 +14,7 @@
     </form>
     <div class="table-responsive">
         <table class="table table-striped align-middle">
-            <thead><tr><th>Photo</th><th>Immatriculation</th><th>Marque</th><th>Modèle</th><th>Année</th><th>Km</th><th>Statut</th><th>Actions</th></tr></thead>
+            <thead><tr><th>Photo</th><th>Immatriculation</th><th>Marque</th><th>Modèle</th><th>Année</th><th>Km</th><th>Statut</th><th>Chauffeur affecté</th><th>Actions</th></tr></thead>
             <tbody>
             <tr th:each="v : ${vehicules.content}">
                 <td class="vehicle-image-cell">
@@ -29,6 +29,7 @@
                 <td th:text="${v.immatriculation}"></td><td th:text="${v.marque}"></td>
                 <td th:text="${v.modele}"></td><td th:text="${v.annee}"></td>
                 <td th:text="${v.kilometrage}"></td><td th:text="${v.statut}"></td>
+                <td th:text="${v.chauffeurAffecte != null ? v.chauffeurAffecte.prenom + ' ' + v.chauffeurAffecte.nom : '—'}"></td>
                 <td>
                     <a class="btn btn-sm btn-outline-primary" th:href="@{/vehicules/{id}/modifier(id=${v.id})}">Modifier</a>
                     <form class="d-inline" th:action="@{/vehicules/{id}/supprimer(id=${v.id})}" method="post"

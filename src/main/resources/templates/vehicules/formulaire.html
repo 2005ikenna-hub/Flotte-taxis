@@ -29,6 +29,16 @@
             <div class="col-md-4 mb-3"><label class="form-label">Kilométrage</label><input class="form-control" type="number" th:field="*{kilometrage}"></div>
             <div class="col-md-4 mb-3"><label class="form-label">Statut</label><select class="form-select" th:field="*{statut}"><option th:each="s : ${statuts}" th:value="${s}" th:text="${s}"></option></select></div>
         </div>
+        <div class="mb-3">
+            <label class="form-label" for="chauffeurAffecte">Chauffeur affecté</label>
+            <select class="form-select" id="chauffeurAffecte" th:field="*{chauffeurAffecte}">
+                <option value="">Aucune affectation</option>
+                <option th:each="chauffeur : ${chauffeurs}"
+                        th:value="${chauffeur.id}"
+                        th:text="${chauffeur.prenom + ' ' + chauffeur.nom}"></option>
+            </select>
+            <div class="text-danger" th:errors="*{chauffeurAffecte}"></div>
+        </div>
         <button class="btn btn-primary">Enregistrer</button>
         <a class="btn btn-secondary" th:href="@{/vehicules}">Annuler</a>
     </form>

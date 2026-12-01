@@ -4,8 +4,10 @@
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 <main class="container py-4" style="max-width: 700px">
-    <h1 class="h3 mb-3">Versement journalier</h1>
-    <form th:object="${versement}" th:action="@{/versements}" method="post">
+    <h1 class="h3 mb-3" th:text="${versement.id == null ? 'Ajouter un versement journalier' : 'Modifier un versement journalier'}"></h1>
+    <form th:object="${versement}"
+          th:action="${versement.id == null ? '/versements' : '/versements/' + versement.id + '/modifier'}"
+          method="post">
         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
         <div class="mb-3"><label class="form-label">Chauffeur</label><select class="form-select" th:field="*{chauffeur}"><option th:each="c : ${chauffeurs}" th:value="${c.id}" th:text="${c.prenom + ' ' + c.nom}"></option></select></div>
         <div class="mb-3"><label class="form-label">Date</label><input class="form-control" type="date" th:field="*{dateVersement}"></div>

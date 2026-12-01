@@ -71,6 +71,11 @@ pour vérifier la livraison.
 | Chauffeur | `chauffeur` | `chauffeur123` |
 | Mécanicien | `mecanicien` | `mecanicien123` |
 
+## Journalisation
+
+Les opérations importantes sont enregistrées dans le menu **Journal** pour le rôle gestionnaire.
+Chaque entrée conserve le nom d'utilisateur, l'action, la cible concernée et la date.
+
 ## Droits par rôle
 
 - **Gestionnaire** : chauffeurs, véhicules, courses, journées, versements, documents et tableau de bord.

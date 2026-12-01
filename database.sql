@@ -109,6 +109,15 @@ CREATE TABLE IF NOT EXISTS documents (
     CONSTRAINT fk_document_vehicule FOREIGN KEY (vehicule_id) REFERENCES vehicules(id)
 );
 
+CREATE TABLE IF NOT EXISTS journaux_actions (
+    id BIGINT NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    nom_utilisateur VARCHAR(255) NOT NULL,
+    action VARCHAR(255) NOT NULL,
+    cible VARCHAR(255) NOT NULL,
+    date_action DATETIME NOT NULL,
+    INDEX idx_journal_action_date (date_action)
+);
+
 INSERT INTO chauffeurs (actif, nom, prenom, telephone, numero_permis, nom_utilisateur)
 VALUES (TRUE, 'Nze', 'Jean', '+241 00 00 00 01', 'PERMIS-001', 'chauffeur')
 ON DUPLICATE KEY UPDATE nom = VALUES(nom), nom_utilisateur = VALUES(nom_utilisateur);

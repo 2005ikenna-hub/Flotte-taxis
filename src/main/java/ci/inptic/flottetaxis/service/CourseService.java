@@ -31,6 +31,10 @@ public class CourseService {
                 || course.getVehicule().getStatut() == StatutVehicule.HORS_SERVICE) {
             throw new IllegalArgumentException("Ce véhicule n'est pas disponible pour une course.");
         }
+        if (course.getVehicule().getChauffeurAffecte() != null
+                && !course.getVehicule().getChauffeurAffecte().getId().equals(course.getChauffeur().getId())) {
+            throw new IllegalArgumentException("Cette course doit être enregistrée par le chauffeur affecté à ce véhicule.");
+        }
         course.setTarif(prixBase.add(prixKm.multiply(BigDecimal.valueOf(kilometres))));
         journalRepository.findFirstByChauffeurIdAndVehiculeIdAndDateFinIsNull(
                         course.getChauffeur().getId(), course.getVehicule().getId())

@@ -1,0 +1,31 @@
+{
+  "info": {
+    "name": "Flotte de taxis - Scenarios Thymeleaf",
+    "description": "Scénarios principaux à reproduire dans l'interface ou avec les requêtes associées.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Connexion gestionnaire",
+      "request": {
+        "method": "POST",
+        "url": "http://localhost:8080/login",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {"key": "username", "value": "gestionnaire"},
+            {"key": "password", "value": "gestionnaire123"}
+          ]
+        }
+      }
+    },
+    {"name": "Tableau de bord", "request": {"method": "GET", "url": "http://localhost:8080/"}},
+    {"name": "Liste des chauffeurs", "request": {"method": "GET", "url": "http://localhost:8080/chauffeurs"}},
+    {"name": "Liste des véhicules", "request": {"method": "GET", "url": "http://localhost:8080/vehicules"}},
+    {"name": "Liste des courses", "request": {"method": "GET", "url": "http://localhost:8080/courses"}},
+    {"name": "Liste des versements", "request": {"method": "GET", "url": "http://localhost:8080/versements"}},
+    {"name": "Liste des maintenances", "request": {"method": "GET", "url": "http://localhost:8080/maintenances"}},
+    {"name": "Liste des documents", "request": {"method": "GET", "url": "http://localhost:8080/documents"}},
+    {"name": "Journal des actions", "request": {"method": "GET", "url": "http://localhost:8080/journal-actions"}}
+  ]
+}

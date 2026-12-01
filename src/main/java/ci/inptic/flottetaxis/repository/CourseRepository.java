@@ -42,4 +42,22 @@ public interface CourseRepository extends JpaRepository<Course, Long> {
             + "and c.journalConduite is not null and c.journalConduite.dateFin is null "
             + "and c.tarif is not null and c.dateCourse <= CURRENT_TIMESTAMP")
     BigDecimal recetteJourneeEnCoursDuChauffeur(@Param("nomUtilisateur") String nomUtilisateur);
+
+    Long countByChauffeurId(Long chauffeurId);
+
+    @Query("select coalesce(sum(c.kilometres), 0) from Course c where c.chauffeur.id = :chauffeurId")
+    Long totalKilometresDuChauffeur(@Param("chauffeurId") Long chauffeurId);
+
+    @Query("select coalesce(sum(c.tarif), 0) from Course c where c.chauffeur.id = :chauffeurId "
+            + "and c.tarif is not null")
+    BigDecimal recetteDuChauffeur(@Param("chauffeurId") Long chauffeurId);
+
+    Long countByVehiculeId(Long vehiculeId);
+
+    @Query("select coalesce(sum(c.kilometres), 0) from Course c where c.vehicule.id = :vehiculeId")
+    Long totalKilometresDuVehicule(@Param("vehiculeId") Long vehiculeId);
+
+    @Query("select coalesce(sum(c.tarif), 0) from Course c where c.vehicule.id = :vehiculeId "
+            + "and c.tarif is not null")
+    BigDecimal recetteDuVehicule(@Param("vehiculeId") Long vehiculeId);
 }

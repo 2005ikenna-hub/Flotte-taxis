@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/layout :: head('Journal des actions')}"></head>
+<body>
+<nav th:replace="~{fragments/layout :: navbar}"></nav>
+<main class="container py-4">
+    <h1 class="h3 mb-3">Journal des actions importantes</h1>
+    <div class="table-responsive">
+        <table class="table table-striped">
+            <thead><tr><th>Date</th><th>Utilisateur</th><th>Action</th><th>Cible</th></tr></thead>
+            <tbody>
+            <tr th:each="a : ${actions}">
+                <td th:text="${#temporals.format(a.dateAction, 'dd/MM/yyyy HH:mm')}"></td>
+                <td th:text="${a.nomUtilisateur}"></td>
+                <td th:text="${a.action}"></td>
+                <td th:text="${a.cible}"></td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

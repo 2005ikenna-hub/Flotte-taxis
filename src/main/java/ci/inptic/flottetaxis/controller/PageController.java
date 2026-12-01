@@ -1,11 +1,16 @@
 package ci.inptic.flottetaxis.controller;
 
+import ci.inptic.flottetaxis.dto.StatistiqueEntite;
 import ci.inptic.flottetaxis.repository.*;
 import ci.inptic.flottetaxis.service.JournalConduiteService;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 @Controller
 public class PageController {
@@ -48,6 +53,34 @@ public class PageController {
         model.addAttribute("nombreMaintenances", maintenanceRepository.count());
         model.addAttribute("nombreDocuments", documentRepository.count());
         model.addAttribute("journeesEnCours", journalConduiteService.enCours().size());
+        model.addAttribute("statistiquesChauffeurs", statistiquesChauffeurs());
+        model.addAttribute("statistiquesVehicules", statistiquesVehicules());
         return "dashboard";
+    }
+
+    private List<StatistiqueEntite> statistiquesChauffeurs() {
+        List<StatistiqueEntite> statistiques = new ArrayList<>();
+        chauffeurRepository.findAll().forEach(chauffeur -> statistiques.add(new StatistiqueEntite(
+                chauffeur.getPrenom() + " " + chauffeur.getNom(),
+                courseRepository.countByChauffeurId(chauffeur.getId()),
+                courseRepository.totalKilometresDuChauffeur(chauffeur.getId()),
+                valeurRecette(courseRepository.recetteDuChauffeur(chauffeur.getId()))
+        )));
+        return statistiques;
+    }
+
+    private List<StatistiqueEntite> statistiquesVehicules() {
+        List<StatistiqueEntite> statistiques = new ArrayList<>();
+        vehiculeRepository.findAll().forEach(vehicule -> statistiques.add(new StatistiqueEntite(
+                vehicule.getImmatriculation(),
+                courseRepository.countByVehiculeId(vehicule.getId()),
+                courseRepository.totalKilometresDuVehicule(vehicule.getId()),
+                valeurRecette(courseRepository.recetteDuVehicule(vehicule.getId()))
+        )));
+        return statistiques;
+    }
+
+    private BigDecimal valeurRecette(BigDecimal recette) {
+        return recette == null ? BigDecimal.ZERO : recette;
     }
 }

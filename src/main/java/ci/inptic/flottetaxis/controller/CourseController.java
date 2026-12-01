@@ -13,6 +13,7 @@ import ci.inptic.flottetaxis.exception.ResourceNotFoundException;
 import ci.inptic.flottetaxis.service.CompteurPassagerService;
 import ci.inptic.flottetaxis.service.CourseService;
 import ci.inptic.flottetaxis.service.NotificationEmailService;
+import ci.inptic.flottetaxis.service.JournalActionService;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -36,13 +37,15 @@ public class CourseController {
     private final CompteurPassagerService compteurService;
     private final EvenementPassagerRepository evenementRepository;
     private final NotificationEmailService emailService;
+    private final JournalActionService journalActionService;
 
     public CourseController(CourseRepository repository, CourseService service,
                             ChauffeurRepository chauffeurRepository,
                             VehiculeRepository vehiculeRepository,
                             CompteurPassagerService compteurService,
                             EvenementPassagerRepository evenementRepository,
-                            NotificationEmailService emailService) {
+                            NotificationEmailService emailService,
+                            JournalActionService journalActionService) {
         this.repository = repository;
         this.service = service;
         this.chauffeurRepository = chauffeurRepository;
@@ -50,6 +53,7 @@ public class CourseController {
         this.compteurService = compteurService;
         this.evenementRepository = evenementRepository;
         this.emailService = emailService;
+        this.journalActionService = journalActionService;
     }
 
     @GetMapping
@@ -124,6 +128,7 @@ public class CourseController {
             return "courses/formulaire";
         }
         Course courseEnregistree = service.enregistrer(course);
+        journalActionService.enregistrer(authentication.getName(), "Création", "Course #" + courseEnregistree.getId());
         var resultatEmail = emailService.notifierCourseTerminee(courseEnregistree);
         if (resultatEmail.envoye()) {
             redirectAttributes.addFlashAttribute("message",
@@ -138,8 +143,9 @@ public class CourseController {
 
     @PostMapping("/{id}/supprimer")
     @PreAuthorize("hasRole('GESTIONNAIRE')")
-    public String supprimer(@PathVariable Long id) {
+    public String supprimer(@PathVariable Long id, Authentication authentication) {
         repository.deleteById(id);
+        journalActionService.enregistrer(authentication.getName(), "Suppression", "Course #" + id);
         return "redirect:/courses";
     }
 

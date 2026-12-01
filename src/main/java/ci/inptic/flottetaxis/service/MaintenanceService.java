@@ -25,6 +25,7 @@ public class MaintenanceService {
                 && maintenance.getDateDebut() != null
                 && maintenance.getDateFin() == null) {
             maintenance.getVehicule().setStatut(StatutVehicule.EN_MAINTENANCE);
+            maintenance.getVehicule().setChauffeurAffecte(null);
             vehiculeRepository.save(maintenance.getVehicule());
         }
         return maintenance;

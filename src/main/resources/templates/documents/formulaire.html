@@ -4,8 +4,10 @@
 <body>
 <nav th:replace="~{fragments/layout :: navbar}"></nav>
 <main class="container py-4" style="max-width: 700px">
-    <h1 class="h3 mb-3">Ajouter un document</h1>
-    <form th:object="${document}" th:action="@{/documents}" method="post">
+    <h1 class="h3 mb-3" th:text="${document.id == null ? 'Ajouter un document' : 'Modifier un document'}"></h1>
+    <form th:object="${document}"
+          th:action="${document.id == null ? '/documents' : '/documents/' + document.id + '/modifier'}"
+          method="post">
         <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">
         <div class="mb-3"><label class="form-label">Véhicule</label><select class="form-select" th:field="*{vehicule}"><option th:each="v : ${vehicules}" th:value="${v.id}" th:text="${v.immatriculation}"></option></select></div>
         <div class="mb-3"><label class="form-label">Type de document</label><input class="form-control" th:field="*{typeDocument}" placeholder="Assurance ou visite technique"><div class="text-danger" th:errors="*{typeDocument}"></div></div>

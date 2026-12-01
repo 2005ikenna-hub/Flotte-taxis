@@ -82,6 +82,10 @@ public class JournalConduiteService {
                 || vehicule.getStatut() == StatutVehicule.HORS_SERVICE) {
             throw new IllegalArgumentException("Ce véhicule n'est pas disponible pour démarrer.");
         }
+        if (vehicule.getChauffeurAffecte() != null
+                && !vehicule.getChauffeurAffecte().getId().equals(chauffeurId)) {
+            throw new IllegalArgumentException("Ce véhicule est affecté à un autre chauffeur.");
+        }
         if (journalRepository.existsByChauffeurIdAndDateFinIsNull(chauffeurId)) {
             throw new IllegalArgumentException("Ce chauffeur a déjà une journée de conduite en cours.");
         }
@@ -103,6 +107,7 @@ public class JournalConduiteService {
         journal.setChauffeur(chauffeur);
         journal.setVehicule(vehicule);
         vehicule.setStatut(StatutVehicule.AFFECTE);
+        vehicule.setChauffeurAffecte(chauffeur);
         vehiculeRepository.save(vehicule);
         return journalRepository.save(journal);
     }

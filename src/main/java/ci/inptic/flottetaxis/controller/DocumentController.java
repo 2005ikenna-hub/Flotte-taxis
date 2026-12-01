@@ -3,11 +3,13 @@ package ci.inptic.flottetaxis.controller;
 import ci.inptic.flottetaxis.entity.Document;
 import ci.inptic.flottetaxis.repository.DocumentRepository;
 import ci.inptic.flottetaxis.repository.VehiculeRepository;
+import ci.inptic.flottetaxis.service.JournalActionService;
 import jakarta.validation.Valid;
 import org.springframework.stereotype.Controller;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @Controller
@@ -16,10 +18,13 @@ import org.springframework.web.bind.annotation.*;
 public class DocumentController {
     private final DocumentRepository repository;
     private final VehiculeRepository vehiculeRepository;
+    private final JournalActionService journalActionService;
 
-    public DocumentController(DocumentRepository repository, VehiculeRepository vehiculeRepository) {
+    public DocumentController(DocumentRepository repository, VehiculeRepository vehiculeRepository,
+                              JournalActionService journalActionService) {
         this.repository = repository;
         this.vehiculeRepository = vehiculeRepository;
+        this.journalActionService = journalActionService;
     }
 
     @GetMapping
@@ -37,18 +42,42 @@ public class DocumentController {
 
     @PostMapping
     public String enregistrer(@Valid @ModelAttribute("document") Document document,
-                              BindingResult result, Model model) {
+                              BindingResult result, Model model, Authentication authentication) {
         if (result.hasErrors()) {
             model.addAttribute("vehicules", vehiculeRepository.findAll());
             return "documents/formulaire";
         }
-        repository.save(document);
+        Document documentEnregistre = repository.save(document);
+        journalActionService.enregistrer(authentication.getName(), "Création/modification",
+                "Document #" + documentEnregistre.getId());
         return "redirect:/documents";
     }
 
     @PostMapping("/{id}/supprimer")
-    public String supprimer(@PathVariable Long id) {
+    public String supprimer(@PathVariable Long id, Authentication authentication) {
         repository.deleteById(id);
+        journalActionService.enregistrer(authentication.getName(), "Suppression", "Document #" + id);
+        return "redirect:/documents";
+    }
+
+    @GetMapping("/{id}/modifier")
+    public String modifier(@PathVariable Long id, Model model) {
+        model.addAttribute("document", repository.findById(id).orElseThrow());
+        model.addAttribute("vehicules", vehiculeRepository.findAll());
+        return "documents/formulaire";
+    }
+
+    @PostMapping("/{id}/modifier")
+    public String modifier(@PathVariable Long id, @Valid @ModelAttribute("document") Document document,
+                           BindingResult result, Model model, Authentication authentication) {
+        document.setId(id);
+        if (result.hasErrors()) {
+            model.addAttribute("vehicules", vehiculeRepository.findAll());
+            return "documents/formulaire";
+        }
+        Document documentEnregistre = repository.save(document);
+        journalActionService.enregistrer(authentication.getName(), "Modification",
+                "Document #" + documentEnregistre.getId());
         return "redirect:/documents";
     }
 }

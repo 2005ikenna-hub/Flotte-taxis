@@ -16,6 +16,7 @@ import java.time.LocalDateTime;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
@@ -59,6 +60,21 @@ class CourseServiceTest {
         Course resultat = courseService.enregistrer(course);
 
         assertEquals(new BigDecimal("1500"), resultat.getTarif());
+    }
+
+    @Test
+    void refuseUneCourseDuChauffeurNonAffecteAuVehicule() {
+        Course course = new Course();
+        course.setPrixBase(BigDecimal.ZERO);
+        course.setPrixKilometre(BigDecimal.ONE);
+        course.setKilometres(5);
+        preparerRelations(course);
+
+        Chauffeur chauffeurAffecte = new Chauffeur();
+        chauffeurAffecte.setId(3L);
+        course.getVehicule().setChauffeurAffecte(chauffeurAffecte);
+
+        assertThrows(IllegalArgumentException.class, () -> courseService.enregistrer(course));
     }
 
     private void preparerRelations(Course course) {

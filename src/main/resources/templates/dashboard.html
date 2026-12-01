@@ -145,6 +145,47 @@
             </article>
         </div>
     </div>
+    <section class="mt-4" aria-labelledby="statistiques-titre">
+        <h2 id="statistiques-titre" class="h4 mb-3">Statistiques détaillées</h2>
+        <div class="row g-3">
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header fw-semibold">Par chauffeur</div>
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0">
+                            <thead><tr><th>Chauffeur</th><th>Courses</th><th>Kilomètres</th><th>Recette</th></tr></thead>
+                            <tbody>
+                            <tr th:each="stat : ${statistiquesChauffeurs}">
+                                <td th:text="${stat.libelle()}"></td>
+                                <td th:text="${stat.nombreCourses()}"></td>
+                                <td th:text="${stat.kilometres()}"></td>
+                                <td th:text="${#numbers.formatDecimal(stat.recette(), 1, 'POINT', 2, 'COMMA') + ' FCFA'}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+            <div class="col-lg-6">
+                <div class="card h-100">
+                    <div class="card-header fw-semibold">Par véhicule</div>
+                    <div class="table-responsive">
+                        <table class="table table-sm mb-0">
+                            <thead><tr><th>Véhicule</th><th>Courses</th><th>Kilomètres</th><th>Recette</th></tr></thead>
+                            <tbody>
+                            <tr th:each="stat : ${statistiquesVehicules}">
+                                <td th:text="${stat.libelle()}"></td>
+                                <td th:text="${stat.nombreCourses()}"></td>
+                                <td th:text="${stat.kilometres()}"></td>
+                                <td th:text="${#numbers.formatDecimal(stat.recette(), 1, 'POINT', 2, 'COMMA') + ' FCFA'}"></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
     <div class="mt-4 d-flex flex-wrap gap-2">
         <a class="btn btn-primary" sec:authorize="hasRole('GESTIONNAIRE')" th:href="@{/vehicules}">Gérer les véhicules</a>
         <a class="btn btn-outline-primary" sec:authorize="hasRole('GESTIONNAIRE')" th:href="@{/chauffeurs}">Gérer les chauffeurs</a>

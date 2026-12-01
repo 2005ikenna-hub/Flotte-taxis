@@ -41,6 +41,10 @@ public class Vehicule {
 
     private String photoFilename;
 
+    @ManyToOne
+    @JoinColumn(name = "chauffeur_affecte_id")
+    private Chauffeur chauffeurAffecte;
+
     @OneToMany(mappedBy = "vehicule")
     private List<Course> courses = new ArrayList<>();
 
@@ -68,6 +72,8 @@ public class Vehicule {
     public void setValeurAchat(BigDecimal valeurAchat) { this.valeurAchat = valeurAchat; }
     public String getPhotoFilename() { return photoFilename; }
     public void setPhotoFilename(String photoFilename) { this.photoFilename = photoFilename; }
+    public Chauffeur getChauffeurAffecte() { return chauffeurAffecte; }
+    public void setChauffeurAffecte(Chauffeur chauffeurAffecte) { this.chauffeurAffecte = chauffeurAffecte; }
     public List<Course> getCourses() { return courses; }
     public List<Maintenance> getMaintenances() { return maintenances; }
     public List<Document> getDocuments() { return documents; }
