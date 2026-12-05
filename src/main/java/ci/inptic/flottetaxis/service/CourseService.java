@@ -5,7 +5,6 @@ import ci.inptic.flottetaxis.entity.StatutVehicule;
 import ci.inptic.flottetaxis.repository.CourseRepository;
 import ci.inptic.flottetaxis.repository.JournalConduiteRepository;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 
@@ -19,7 +18,6 @@ public class CourseService {
         this.journalRepository = journalRepository;
     }
 
-    @Transactional
     public Course enregistrer(Course course) {
         BigDecimal prixBase = course.getPrixBase() == null ? BigDecimal.ZERO : course.getPrixBase();
         BigDecimal prixKm = course.getPrixKilometre() == null ? BigDecimal.ZERO : course.getPrixKilometre();

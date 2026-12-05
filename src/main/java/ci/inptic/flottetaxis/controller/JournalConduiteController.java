@@ -8,7 +8,6 @@ import ci.inptic.flottetaxis.repository.ChauffeurRepository;
 import ci.inptic.flottetaxis.repository.JournalConduiteRepository;
 import ci.inptic.flottetaxis.repository.VehiculeRepository;
 import ci.inptic.flottetaxis.service.JournalConduiteService;
-import ci.inptic.flottetaxis.service.NotificationEmailService;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
@@ -32,18 +31,15 @@ public class JournalConduiteController {
     private final JournalConduiteRepository journalRepository;
     private final ChauffeurRepository chauffeurRepository;
     private final VehiculeRepository vehiculeRepository;
-    private final NotificationEmailService emailService;
 
     public JournalConduiteController(JournalConduiteService journalService,
                                      JournalConduiteRepository journalRepository,
                                      ChauffeurRepository chauffeurRepository,
-                                     VehiculeRepository vehiculeRepository,
-                                     NotificationEmailService emailService) {
+                                     VehiculeRepository vehiculeRepository) {
         this.journalService = journalService;
         this.journalRepository = journalRepository;
         this.chauffeurRepository = chauffeurRepository;
         this.vehiculeRepository = vehiculeRepository;
-        this.emailService = emailService;
     }
 
     @GetMapping
@@ -84,9 +80,7 @@ public class JournalConduiteController {
             JournalConduite journal = journalService.demarrer(
                     form.getChauffeurId(), form.getVehiculeId(),
                     form.getKilometrageDepart(), form.getCarburantDepart());
-            var resultatEmail = emailService.notifierDemarrage(journal);
-            redirectAttributes.addFlashAttribute("message",
-                    "Départ enregistré. " + resultatEmail.message());
+            redirectAttributes.addFlashAttribute("message", "Départ enregistré.");
         } catch (IllegalArgumentException exception) {
             redirectAttributes.addFlashAttribute("erreur", exception.getMessage());
         }
@@ -95,7 +89,7 @@ public class JournalConduiteController {
 
     @PostMapping("/{id}/terminer")
     @PreAuthorize("hasAnyRole('CHAUFFEUR', 'GESTIONNAIRE')")
-    public String terminer(@PathVariable Long id,
+    public String terminer(@PathVariable String id,
                            @Valid @ModelAttribute("finForm") FinJourneeForm form,
                            BindingResult result,
                            Authentication authentication,
@@ -111,19 +105,17 @@ public class JournalConduiteController {
             BigDecimal recette = journalService.recetteDuJournal(id);
             JournalConduite journal = journalService.terminer(
                     id, form.getKilometrageFin(), form.getCarburantFin());
-            var resultatEmail = emailService.notifierBilan(journal, recette);
             redirectAttributes.addFlashAttribute("message",
                     "Journée clôturée : " + journal.getKilometresParcourus()
                             + " km, " + journal.getPassagersTransportes() + " passager(s), recette brute "
-                            + formaterMontant(recette) + " FCFA. "
-                            + resultatEmail.message());
+                            + formaterMontant(recette) + " FCFA.");
         } catch (IllegalArgumentException | ResourceNotFoundException exception) {
             redirectAttributes.addFlashAttribute("erreur", exception.getMessage());
         }
         return "redirect:/journees";
     }
 
-    private void verifierChauffeur(Authentication authentication, Long chauffeurId) {
+    private void verifierChauffeur(Authentication authentication, String chauffeurId) {
         boolean gestionnaire = estGestionnaire(authentication);
         if (!gestionnaire) {
             var chauffeur = chauffeurRepository.findById(chauffeurId)

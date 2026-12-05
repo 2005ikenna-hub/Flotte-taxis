@@ -84,7 +84,7 @@ public class ChauffeurController {
     }
 
     @GetMapping("/{id}/modifier")
-    public String modifier(@PathVariable Long id, Model model) {
+    public String modifier(@PathVariable String id, Model model) {
         Chauffeur chauffeur = repository.findById(id).orElseThrow();
         model.addAttribute("chauffeur", chauffeur);
         model.addAttribute("photoActuelle", chauffeur.getPhotoFilename());
@@ -92,7 +92,7 @@ public class ChauffeurController {
     }
 
     @PostMapping("/{id}/supprimer")
-    public String supprimer(@PathVariable Long id, Authentication authentication) {
+    public String supprimer(@PathVariable String id, Authentication authentication) {
         String photo = repository.findById(id).orElseThrow().getPhotoFilename();
         repository.deleteById(id);
         photoStorageService.delete(photo);

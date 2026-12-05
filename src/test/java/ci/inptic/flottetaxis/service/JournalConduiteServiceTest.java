@@ -35,19 +35,19 @@ class JournalConduiteServiceTest {
     @BeforeEach
     void preparer() {
         chauffeur = new Chauffeur();
-        chauffeur.setId(1L);
+        chauffeur.setId("chauffeur-1");
         chauffeur.setActif(true);
         vehicule = new Vehicule();
-        vehicule.setId(2L);
+        vehicule.setId("vehicule-2");
         vehicule.setKilometrage(1000);
         vehicule.setStatut(StatutVehicule.DISPONIBLE);
     }
 
     private void preparerDemarrage() {
-        when(chauffeurRepository.findById(1L)).thenReturn(Optional.of(chauffeur));
-        when(vehiculeRepository.findById(2L)).thenReturn(Optional.of(vehicule));
-        when(journalRepository.existsByChauffeurIdAndDateFinIsNull(1L)).thenReturn(false);
-        when(journalRepository.existsByVehiculeIdAndDateFinIsNull(2L)).thenReturn(false);
+        when(chauffeurRepository.findById("chauffeur-1")).thenReturn(Optional.of(chauffeur));
+        when(vehiculeRepository.findById("vehicule-2")).thenReturn(Optional.of(vehicule));
+        when(journalRepository.existsByChauffeurIdAndDateFinIsNull("chauffeur-1")).thenReturn(false);
+        when(journalRepository.existsByVehiculeIdAndDateFinIsNull("vehicule-2")).thenReturn(false);
     }
 
     private void preparerSauvegardeJournal() {
@@ -60,7 +60,7 @@ class JournalConduiteServiceTest {
         preparerDemarrage();
         preparerSauvegardeJournal();
 
-        JournalConduite resultat = service.demarrer(1L, 2L, 1050, 80);
+        JournalConduite resultat = service.demarrer("chauffeur-1", "vehicule-2", 1050, 80);
 
         assertEquals(1050, resultat.getKilometrageDepart());
         assertEquals(80, resultat.getCarburantDepart());
@@ -70,11 +70,12 @@ class JournalConduiteServiceTest {
 
     @Test
     void refuseUnVehiculeEnMaintenance() {
-        when(chauffeurRepository.findById(1L)).thenReturn(Optional.of(chauffeur));
-        when(vehiculeRepository.findById(2L)).thenReturn(Optional.of(vehicule));
+        when(chauffeurRepository.findById("chauffeur-1")).thenReturn(Optional.of(chauffeur));
+        when(vehiculeRepository.findById("vehicule-2")).thenReturn(Optional.of(vehicule));
         vehicule.setStatut(StatutVehicule.EN_MAINTENANCE);
 
-        assertThrows(IllegalArgumentException.class, () -> service.demarrer(1L, 2L, 1050, 80));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.demarrer("chauffeur-1", "vehicule-2", 1050, 80));
 
         verify(journalRepository, never()).save(any(JournalConduite.class));
     }
@@ -83,24 +84,25 @@ class JournalConduiteServiceTest {
     void refuseUnCompteurDeDepartInferieurAuDernierReleve() {
         preparerDemarrage();
 
-        assertThrows(IllegalArgumentException.class, () -> service.demarrer(1L, 2L, 999, 80));
+        assertThrows(IllegalArgumentException.class,
+                () -> service.demarrer("chauffeur-1", "vehicule-2", 999, 80));
     }
 
     @Test
     void clotureLaJourneeEtMetAJourKilometrageEtTotaux() {
         JournalConduite journal = new JournalConduite();
-        journal.setId(3L);
+        journal.setId("journal-3");
         journal.setChauffeur(chauffeur);
         journal.setVehicule(vehicule);
         journal.setKilometrageDepart(1000);
         journal.setCarburantDepart(80);
-        when(journalRepository.findWithDetailsById(3L)).thenReturn(Optional.of(journal));
+        when(journalRepository.findWithDetailsById("journal-3")).thenReturn(Optional.of(journal));
         preparerSauvegardeJournal();
-        when(courseRepository.totalKilometresDuJournal(3L)).thenReturn(125L);
-        when(courseRepository.totalPassagersDuJournal(3L)).thenReturn(8L);
-        when(courseRepository.nombreCoursesDuJournal(3L)).thenReturn(4L);
+        when(courseRepository.totalKilometresDuJournal("journal-3")).thenReturn(125L);
+        when(courseRepository.totalPassagersDuJournal("journal-3")).thenReturn(8L);
+        when(courseRepository.nombreCoursesDuJournal("journal-3")).thenReturn(4L);
 
-        JournalConduite resultat = service.terminer(3L, 1180, 35);
+        JournalConduite resultat = service.terminer("journal-3", 1180, 35);
 
         assertEquals(180L, resultat.getKilometresParcourus());
         assertEquals(125L, resultat.getKilometresCourses());
@@ -114,9 +116,9 @@ class JournalConduiteServiceTest {
     void refuseUnKilometrageFinalInferieurAuDepart() {
         JournalConduite journal = new JournalConduite();
         journal.setKilometrageDepart(1000);
-        when(journalRepository.findWithDetailsById(3L)).thenReturn(Optional.of(journal));
+        when(journalRepository.findWithDetailsById("journal-3")).thenReturn(Optional.of(journal));
 
-        assertThrows(IllegalArgumentException.class, () -> service.terminer(3L, 999, 50));
+        assertThrows(IllegalArgumentException.class, () -> service.terminer("journal-3", 999, 50));
         verify(courseRepository, never()).totalPassagersDuJournal(any());
     }
 }

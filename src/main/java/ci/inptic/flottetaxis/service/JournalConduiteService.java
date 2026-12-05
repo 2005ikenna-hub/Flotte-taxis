@@ -14,10 +14,8 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.HashMap;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 @Service
 public class JournalConduiteService {
@@ -36,39 +34,32 @@ public class JournalConduiteService {
         this.courseRepository = courseRepository;
     }
 
-    @Transactional(readOnly = true)
     public List<JournalConduite> historique() {
         return journalRepository.findAllByOrderByDateDebutDesc();
     }
 
-    @Transactional(readOnly = true)
     public List<JournalConduite> enCours() {
         return journalRepository.findByDateFinIsNullOrderByDateDebutDesc();
     }
 
-    @Transactional(readOnly = true)
-    public Map<Long, BigDecimal> recettes(List<JournalConduite> journees) {
-        Set<Long> journalIds = new HashSet<>();
-        journees.forEach(journee -> journalIds.add(journee.getId()));
-
-        Map<Long, BigDecimal> recettes = new HashMap<>();
-        journalIds.forEach(id -> recettes.put(id, BigDecimal.ZERO));
-        if (!journalIds.isEmpty()) {
-            for (RecetteJournee recette : courseRepository.recettesDesJournees(journalIds)) {
+    public Map<String, BigDecimal> recettes(List<JournalConduite> journees) {
+        Map<String, BigDecimal> recettes = new HashMap<>();
+        journees.forEach(journee -> recettes.put(journee.getId(), BigDecimal.ZERO));
+        if (!recettes.isEmpty()) {
+            for (RecetteJournee recette : courseRepository.recettesDesJournees(recettes.keySet())) {
                 recettes.put(recette.journalId(), recette.montant());
             }
         }
         return recettes;
     }
 
-    @Transactional(readOnly = true)
-    public BigDecimal recetteDuJournal(Long journalId) {
+    public BigDecimal recetteDuJournal(String journalId) {
         BigDecimal recette = courseRepository.recetteDuJournal(journalId);
         return recette == null ? BigDecimal.ZERO : recette;
     }
 
     @Transactional
-    public JournalConduite demarrer(Long chauffeurId, Long vehiculeId,
+    public JournalConduite demarrer(String chauffeurId, String vehiculeId,
                                     int kilometrageDepart, int carburantDepart) {
         var chauffeur = chauffeurRepository.findById(chauffeurId)
                 .orElseThrow(() -> new ResourceNotFoundException("Chauffeur introuvable."));
@@ -113,7 +104,7 @@ public class JournalConduiteService {
     }
 
     @Transactional
-    public JournalConduite terminer(Long journalId, int kilometrageFin, int carburantFin) {
+    public JournalConduite terminer(String journalId, int kilometrageFin, int carburantFin) {
         JournalConduite journal = journalRepository.findWithDetailsById(journalId)
                 .orElseThrow(() -> new ResourceNotFoundException("Journée de conduite introuvable."));
         if (!journal.isEnCours()) {

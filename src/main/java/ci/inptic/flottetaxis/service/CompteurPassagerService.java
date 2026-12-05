@@ -4,8 +4,6 @@ import ci.inptic.flottetaxis.entity.Course;
 import ci.inptic.flottetaxis.entity.DirectionPassager;
 import ci.inptic.flottetaxis.entity.EvenementPassager;
 import ci.inptic.flottetaxis.entity.PortePassager;
-import ci.inptic.flottetaxis.exception.CompteurPassagerException;
-import ci.inptic.flottetaxis.exception.ResourceNotFoundException;
 import ci.inptic.flottetaxis.repository.CourseRepository;
 import ci.inptic.flottetaxis.repository.EvenementPassagerRepository;
 import org.springframework.stereotype.Service;
@@ -23,23 +21,9 @@ public class CompteurPassagerService {
     }
 
     @Transactional
-    public EvenementPassager enregistrer(Long courseId, PortePassager porte,
+    public EvenementPassager enregistrer(String courseId, PortePassager porte,
                                         DirectionPassager direction, String utilisateur) {
-        Course course = courseRepository.findByIdForUpdate(courseId)
-                .orElseThrow(() -> new ResourceNotFoundException("Course introuvable."));
-
-        if (direction == DirectionPassager.SORTIE && course.getPassagersALord() == 0) {
-            throw new CompteurPassagerException("Aucun passager n'est actuellement à bord.");
-        }
-
-        if (direction == DirectionPassager.ENTREE) {
-            course.setPassagersTransportes(course.getPassagersTransportes() + 1);
-            course.setPassagersALord(course.getPassagersALord() + 1);
-        } else {
-            course.setPassagersSortis(course.getPassagersSortis() + 1);
-            course.setPassagersALord(course.getPassagersALord() - 1);
-        }
-        courseRepository.save(course);
+        Course course = courseRepository.enregistrerPassageAtomique(courseId, direction);
 
         EvenementPassager evenement = new EvenementPassager();
         evenement.setCourse(course);

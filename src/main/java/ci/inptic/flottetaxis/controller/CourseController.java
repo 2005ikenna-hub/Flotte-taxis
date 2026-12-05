@@ -12,7 +12,6 @@ import ci.inptic.flottetaxis.exception.CompteurPassagerException;
 import ci.inptic.flottetaxis.exception.ResourceNotFoundException;
 import ci.inptic.flottetaxis.service.CompteurPassagerService;
 import ci.inptic.flottetaxis.service.CourseService;
-import ci.inptic.flottetaxis.service.NotificationEmailService;
 import ci.inptic.flottetaxis.service.JournalActionService;
 import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -36,7 +35,6 @@ public class CourseController {
     private final VehiculeRepository vehiculeRepository;
     private final CompteurPassagerService compteurService;
     private final EvenementPassagerRepository evenementRepository;
-    private final NotificationEmailService emailService;
     private final JournalActionService journalActionService;
 
     public CourseController(CourseRepository repository, CourseService service,
@@ -44,7 +42,6 @@ public class CourseController {
                             VehiculeRepository vehiculeRepository,
                             CompteurPassagerService compteurService,
                             EvenementPassagerRepository evenementRepository,
-                            NotificationEmailService emailService,
                             JournalActionService journalActionService) {
         this.repository = repository;
         this.service = service;
@@ -52,7 +49,6 @@ public class CourseController {
         this.vehiculeRepository = vehiculeRepository;
         this.compteurService = compteurService;
         this.evenementRepository = evenementRepository;
-        this.emailService = emailService;
         this.journalActionService = journalActionService;
     }
 
@@ -70,7 +66,7 @@ public class CourseController {
     }
 
     @GetMapping("/{id}/compteur")
-    public String compteur(@PathVariable Long id, Model model, Authentication authentication) {
+    public String compteur(@PathVariable String id, Model model, Authentication authentication) {
         Course course = repository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Course introuvable."));
         verifierAccesCourse(authentication, course);
@@ -83,7 +79,7 @@ public class CourseController {
 
     @PostMapping("/{id}/compteur")
     @PreAuthorize("hasAnyRole('CHAUFFEUR', 'GESTIONNAIRE')")
-    public String enregistrerPassager(@PathVariable Long id,
+    public String enregistrerPassager(@PathVariable String id,
                                       @RequestParam PortePassager porte,
                                       @RequestParam DirectionPassager direction,
                                       Authentication authentication,
@@ -109,7 +105,10 @@ public class CourseController {
         Course course = new Course();
         course.setDateCourse(LocalDateTime.now());
         model.addAttribute("course", course);
-        model.addAttribute("chauffeurs", chauffeursDisponibles(authentication));
+        var chauffeurs = chauffeursDisponibles(authentication);
+        model.addAttribute("chauffeurs", chauffeurs);
+        model.addAttribute("profilChauffeurManquant",
+                !estGestionnaire(authentication) && chauffeurs.isEmpty());
         model.addAttribute("vehicules", vehiculeRepository.findAll());
         return "courses/formulaire";
     }
@@ -120,30 +119,27 @@ public class CourseController {
                               BindingResult result, Model model, Authentication authentication,
                               RedirectAttributes redirectAttributes) {
         if (result.hasErrors() || !chauffeurAutorise(authentication, course.getChauffeur())) {
+            var chauffeurs = chauffeursDisponibles(authentication);
+            boolean profilChauffeurManquant = !estGestionnaire(authentication) && chauffeurs.isEmpty();
             if (!chauffeurAutorise(authentication, course.getChauffeur())) {
-                result.reject("course.chauffeur", "Vous ne pouvez enregistrer une course qu'au nom de votre profil chauffeur.");
+                result.reject("course.chauffeur", profilChauffeurManquant
+                        ? "Aucun profil chauffeur n'est associé à votre compte. Demandez au gestionnaire de renseigner votre nom d'utilisateur dans votre fiche chauffeur."
+                        : "Vous ne pouvez enregistrer une course qu'au nom de votre profil chauffeur.");
             }
-            model.addAttribute("chauffeurs", chauffeursDisponibles(authentication));
+            model.addAttribute("chauffeurs", chauffeurs);
+            model.addAttribute("profilChauffeurManquant", profilChauffeurManquant);
             model.addAttribute("vehicules", vehiculeRepository.findAll());
             return "courses/formulaire";
         }
         Course courseEnregistree = service.enregistrer(course);
         journalActionService.enregistrer(authentication.getName(), "Création", "Course #" + courseEnregistree.getId());
-        var resultatEmail = emailService.notifierCourseTerminee(courseEnregistree);
-        if (resultatEmail.envoye()) {
-            redirectAttributes.addFlashAttribute("message",
-                    "Course enregistrée. Un email de fin de course a été envoyé au propriétaire.");
-        } else {
-            redirectAttributes.addFlashAttribute("avertissement",
-                    "Course enregistrée, mais l’email de fin de course n’a pas été envoyé. "
-                            + resultatEmail.message());
-        }
+        redirectAttributes.addFlashAttribute("message", "Course enregistrée.");
         return "redirect:/courses";
     }
 
     @PostMapping("/{id}/supprimer")
     @PreAuthorize("hasRole('GESTIONNAIRE')")
-    public String supprimer(@PathVariable Long id, Authentication authentication) {
+    public String supprimer(@PathVariable String id, Authentication authentication) {
         repository.deleteById(id);
         journalActionService.enregistrer(authentication.getName(), "Suppression", "Course #" + id);
         return "redirect:/courses";

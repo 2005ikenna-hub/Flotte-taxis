@@ -6,6 +6,7 @@ import ci.inptic.flottetaxis.repository.MaintenanceRepository;
 import ci.inptic.flottetaxis.repository.VehiculeRepository;
 import ci.inptic.flottetaxis.service.MaintenanceService;
 import ci.inptic.flottetaxis.service.JournalActionService;
+import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.validation.BindingResult;
 import org.springframework.stereotype.Controller;
@@ -45,8 +46,13 @@ public class MaintenanceController {
     }
 
     @PostMapping
-    public String enregistrer(@ModelAttribute("maintenance") Maintenance maintenance, Model model,
+    public String enregistrer(@Valid @ModelAttribute("maintenance") Maintenance maintenance,
+                              BindingResult result, Model model,
                               Authentication authentication) {
+        if (result.hasErrors()) {
+            model.addAttribute("vehicules", vehiculeRepository.findAll());
+            return "maintenances/formulaire";
+        }
         boolean modification = maintenance.getId() != null;
         if (maintenance.getVehicule() != null
                 && maintenance.getVehicule().getStatut() == StatutVehicule.EN_MAINTENANCE) {
@@ -63,7 +69,7 @@ public class MaintenanceController {
     }
 
     @PostMapping("/{id}/terminer")
-    public String terminer(@PathVariable Long id, Authentication authentication) {
+    public String terminer(@PathVariable String id, Authentication authentication) {
         Maintenance maintenance = repository.findById(id).orElseThrow();
         maintenance.setDateFin(java.time.LocalDate.now());
         service.terminer(maintenance);
@@ -72,16 +78,20 @@ public class MaintenanceController {
     }
 
     @GetMapping("/{id}/modifier")
-    public String modifier(@PathVariable Long id, Model model) {
+    public String modifier(@PathVariable String id, Model model) {
         model.addAttribute("maintenance", repository.findById(id).orElseThrow());
         model.addAttribute("vehicules", vehiculeRepository.findAll());
         return "maintenances/formulaire";
     }
 
     @PostMapping("/{id}/modifier")
-    public String modifier(@PathVariable Long id, @ModelAttribute("maintenance") Maintenance maintenance,
+    public String modifier(@PathVariable String id, @Valid @ModelAttribute("maintenance") Maintenance maintenance,
                            BindingResult result, Model model, Authentication authentication) {
         maintenance.setId(id);
+        if (result.hasErrors()) {
+            model.addAttribute("vehicules", vehiculeRepository.findAll());
+            return "maintenances/formulaire";
+        }
         if (maintenance.getVehicule() != null
                 && maintenance.getVehicule().getStatut() == StatutVehicule.EN_MAINTENANCE
                 && maintenance.getDateFin() == null) {
@@ -100,7 +110,7 @@ public class MaintenanceController {
     }
 
     @PostMapping("/{id}/supprimer")
-    public String supprimer(@PathVariable Long id, Authentication authentication) {
+    public String supprimer(@PathVariable String id, Authentication authentication) {
         Maintenance maintenance = repository.findById(id).orElseThrow();
         if (maintenance.getVehicule() != null
                 && maintenance.getDateFin() == null

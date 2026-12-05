@@ -39,7 +39,7 @@ class CourseServiceTest {
         course.setKilometres(12);
         preparerRelations(course);
         when(courseRepository.save(any(Course.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        when(journalRepository.findFirstByChauffeurIdAndVehiculeIdAndDateFinIsNull(1L, 2L))
+        when(journalRepository.findFirstByChauffeurIdAndVehiculeIdAndDateFinIsNull("chauffeur-1", "vehicule-2"))
                 .thenReturn(Optional.empty());
 
         Course resultat = courseService.enregistrer(course);
@@ -54,7 +54,7 @@ class CourseServiceTest {
         course.setKilometres(10);
         preparerRelations(course);
         when(courseRepository.save(any(Course.class))).thenAnswer(invocation -> invocation.getArgument(0));
-        when(journalRepository.findFirstByChauffeurIdAndVehiculeIdAndDateFinIsNull(1L, 2L))
+        when(journalRepository.findFirstByChauffeurIdAndVehiculeIdAndDateFinIsNull("chauffeur-1", "vehicule-2"))
                 .thenReturn(Optional.empty());
 
         Course resultat = courseService.enregistrer(course);
@@ -71,7 +71,7 @@ class CourseServiceTest {
         preparerRelations(course);
 
         Chauffeur chauffeurAffecte = new Chauffeur();
-        chauffeurAffecte.setId(3L);
+        chauffeurAffecte.setId("chauffeur-3");
         course.getVehicule().setChauffeurAffecte(chauffeurAffecte);
 
         assertThrows(IllegalArgumentException.class, () -> courseService.enregistrer(course));
@@ -79,10 +79,10 @@ class CourseServiceTest {
 
     private void preparerRelations(Course course) {
         Chauffeur chauffeur = new Chauffeur();
-        chauffeur.setId(1L);
+        chauffeur.setId("chauffeur-1");
         course.setChauffeur(chauffeur);
         Vehicule vehicule = new Vehicule();
-        vehicule.setId(2L);
+        vehicule.setId("vehicule-2");
         course.setVehicule(vehicule);
         course.setDateCourse(LocalDateTime.now());
     }

@@ -3,6 +3,7 @@ package ci.inptic.flottetaxis.controller;
 import ci.inptic.flottetaxis.dto.StatistiqueEntite;
 import ci.inptic.flottetaxis.repository.*;
 import ci.inptic.flottetaxis.service.JournalConduiteService;
+import ci.inptic.flottetaxis.service.RentabiliteService;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -21,6 +22,7 @@ public class PageController {
     private final MaintenanceRepository maintenanceRepository;
     private final DocumentRepository documentRepository;
     private final JournalConduiteService journalConduiteService;
+    private final RentabiliteService rentabiliteService;
 
     public PageController(VehiculeRepository vehiculeRepository,
                           ChauffeurRepository chauffeurRepository,
@@ -28,7 +30,8 @@ public class PageController {
                           VersementRepository versementRepository,
                           MaintenanceRepository maintenanceRepository,
                           DocumentRepository documentRepository,
-                          JournalConduiteService journalConduiteService) {
+                          JournalConduiteService journalConduiteService,
+                          RentabiliteService rentabiliteService) {
         this.vehiculeRepository = vehiculeRepository;
         this.chauffeurRepository = chauffeurRepository;
         this.courseRepository = courseRepository;
@@ -36,6 +39,7 @@ public class PageController {
         this.maintenanceRepository = maintenanceRepository;
         this.documentRepository = documentRepository;
         this.journalConduiteService = journalConduiteService;
+        this.rentabiliteService = rentabiliteService;
     }
 
     @GetMapping("/login")
@@ -55,6 +59,7 @@ public class PageController {
         model.addAttribute("journeesEnCours", journalConduiteService.enCours().size());
         model.addAttribute("statistiquesChauffeurs", statistiquesChauffeurs());
         model.addAttribute("statistiquesVehicules", statistiquesVehicules());
+        model.addAttribute("rentabiliteVehicules", rentabiliteService.calculerParVehicule());
         return "dashboard";
     }
 

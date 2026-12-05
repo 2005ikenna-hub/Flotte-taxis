@@ -1,32 +1,29 @@
 package ci.inptic.flottetaxis.entity;
 
-import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-@Entity
-@Table(name = "versements")
+@Document("versements")
 public class Versement {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
 
     @NotNull
     private LocalDate dateVersement;
 
     @PositiveOrZero
-    @Column(precision = 12, scale = 2)
     private BigDecimal montantAttendu;
 
     @PositiveOrZero
-    @Column(precision = 12, scale = 2)
     private BigDecimal montantVerse;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "chauffeur_id")
+    @DBRef
     private Chauffeur chauffeur;
 
     public BigDecimal getSolde() {
@@ -35,8 +32,8 @@ public class Versement {
         return attendu.subtract(verse);
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
     public LocalDate getDateVersement() { return dateVersement; }
     public void setDateVersement(LocalDate dateVersement) { this.dateVersement = dateVersement; }
     public BigDecimal getMontantAttendu() { return montantAttendu; }

@@ -1,35 +1,40 @@
 package ci.inptic.flottetaxis.entity;
 
-import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
+import jakarta.validation.constraints.PositiveOrZero;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
 
-@Entity
-@Table(name = "maintenances")
+@Document("maintenances")
 public class Maintenance {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
 
+    @NotNull
     private LocalDate datePlanifiee;
     private LocalDate dateDebut;
     private LocalDate dateFin;
+    @NotBlank
     private String description;
     private String mecanicien;
+    @PositiveOrZero
     private Integer kilometrage;
 
     @PositiveOrZero
-    @Column(precision = 12, scale = 2)
     private BigDecimal cout;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "vehicule_id")
+    @NotNull
+    @DBRef
     private Vehicule vehicule;
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
     public LocalDate getDatePlanifiee() { return datePlanifiee; }
     public void setDatePlanifiee(LocalDate datePlanifiee) { this.datePlanifiee = datePlanifiee; }
     public LocalDate getDateDebut() { return dateDebut; }

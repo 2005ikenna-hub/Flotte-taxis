@@ -41,13 +41,20 @@
             </tbody>
         </table>
     </div>
-    <nav th:if="${chauffeurs.totalPages > 1}">
+    <nav th:if="${chauffeurs.totalPages > 1}" aria-label="Pagination des chauffeurs">
         <ul class="pagination">
-            <li class="page-item" th:classappend="${chauffeurs.first} ? 'disabled'">
-                <a class="page-link" th:href="@{/chauffeurs(page=${chauffeurs.number - 1},recherche=${recherche})}">Précédent</a>
+            <li class="page-item">
+                <a class="page-link" th:if="${!chauffeurs.first}"
+                   th:href="@{/chauffeurs(page=${chauffeurs.number - 1},recherche=${recherche})}">Précédent</a>
+                <span class="page-link" th:if="${chauffeurs.first}">Précédent</span>
             </li>
-            <li class="page-item" th:classappend="${chauffeurs.last} ? 'disabled'">
-                <a class="page-link" th:href="@{/chauffeurs(page=${chauffeurs.number + 1},recherche=${recherche})}">Suivant</a>
+            <li class="page-item disabled">
+                <span class="page-link" th:text="${'Page ' + (chauffeurs.number + 1) + ' sur ' + chauffeurs.totalPages}"></span>
+            </li>
+            <li class="page-item">
+                <a class="page-link" th:if="${!chauffeurs.last}"
+                   th:href="@{/chauffeurs(page=${chauffeurs.number + 1},recherche=${recherche})}">Suivant</a>
+                <span class="page-link" th:if="${chauffeurs.last}">Suivant</span>
             </li>
         </ul>
     </nav>

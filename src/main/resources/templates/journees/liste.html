@@ -20,7 +20,7 @@
         <div class="card-body">
             <h2 class="h5 mb-3">Déclarer un départ</h2>
             <p class="text-secondary small">
-                Saisissez les valeurs affichées au tableau de bord du véhicule. Un email de départ est envoyé si SMTP est configuré.
+                Saisissez les valeurs affichées au tableau de bord du véhicule.
             </p>
             <form th:object="${demarrageForm}" th:action="@{/journees/demarrer}" method="post">
                 <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}">

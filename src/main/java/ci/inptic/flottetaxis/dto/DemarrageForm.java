@@ -6,10 +6,10 @@ import jakarta.validation.constraints.Max;
 
 public class DemarrageForm {
     @NotNull
-    private Long chauffeurId;
+    private String chauffeurId;
 
     @NotNull
-    private Long vehiculeId;
+    private String vehiculeId;
 
     @Min(0)
     private int kilometrageDepart;
@@ -18,10 +18,10 @@ public class DemarrageForm {
     @Max(100)
     private int carburantDepart;
 
-    public Long getChauffeurId() { return chauffeurId; }
-    public void setChauffeurId(Long chauffeurId) { this.chauffeurId = chauffeurId; }
-    public Long getVehiculeId() { return vehiculeId; }
-    public void setVehiculeId(Long vehiculeId) { this.vehiculeId = vehiculeId; }
+    public String getChauffeurId() { return chauffeurId; }
+    public void setChauffeurId(String chauffeurId) { this.chauffeurId = chauffeurId; }
+    public String getVehiculeId() { return vehiculeId; }
+    public void setVehiculeId(String vehiculeId) { this.vehiculeId = vehiculeId; }
     public int getKilometrageDepart() { return kilometrageDepart; }
     public void setKilometrageDepart(int kilometrageDepart) { this.kilometrageDepart = kilometrageDepart; }
     public int getCarburantDepart() { return carburantDepart; }

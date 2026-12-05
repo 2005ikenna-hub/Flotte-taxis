@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: flotte-taxis
+    runtime: docker
+    plan: free
+    healthCheckPath: /login
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: DEMO_GESTIONNAIRE_PASSWORD
+        sync: false
+      - key: DEMO_CHAUFFEUR_PASSWORD
+        sync: false
+      - key: DEMO_MECANICIEN_PASSWORD
+        sync: false
+      - key: APP_UPLOAD_DIR
+        value: /tmp/uploads

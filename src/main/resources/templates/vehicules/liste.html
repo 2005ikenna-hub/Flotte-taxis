@@ -42,6 +42,23 @@
             </tbody>
         </table>
     </div>
+    <nav th:if="${vehicules.totalPages > 1}" aria-label="Pagination des véhicules">
+        <ul class="pagination">
+            <li class="page-item">
+                <a class="page-link" th:if="${!vehicules.first}"
+                   th:href="@{/vehicules(page=${vehicules.number - 1},recherche=${recherche})}">Précédent</a>
+                <span class="page-link" th:if="${vehicules.first}">Précédent</span>
+            </li>
+            <li class="page-item disabled">
+                <span class="page-link" th:text="${'Page ' + (vehicules.number + 1) + ' sur ' + vehicules.totalPages}"></span>
+            </li>
+            <li class="page-item">
+                <a class="page-link" th:if="${!vehicules.last}"
+                   th:href="@{/vehicules(page=${vehicules.number + 1},recherche=${recherche})}">Suivant</a>
+                <span class="page-link" th:if="${vehicules.last}">Suivant</span>
+            </li>
+        </ul>
+    </nav>
 </main>
 </body>
 </html>

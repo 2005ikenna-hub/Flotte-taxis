@@ -1,17 +1,16 @@
 package ci.inptic.flottetaxis.entity;
 
-import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.DBRef;
 
 import java.time.LocalDate;
 
-@Entity
-@Table(name = "documents")
+@org.springframework.data.mongodb.core.mapping.Document("documents")
 public class Document {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
 
     @NotBlank
     private String typeDocument;
@@ -25,8 +24,7 @@ public class Document {
     @NotNull
     private LocalDate dateExpiration;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "vehicule_id")
+    @DBRef
     private Vehicule vehicule;
 
     public boolean expireDansMoinsDe30Jours() {
@@ -39,8 +37,8 @@ public class Document {
         return dateExpiration != null && dateExpiration.isBefore(LocalDate.now());
     }
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
     public String getTypeDocument() { return typeDocument; }
     public void setTypeDocument(String typeDocument) { this.typeDocument = typeDocument; }
     public String getReference() { return reference; }

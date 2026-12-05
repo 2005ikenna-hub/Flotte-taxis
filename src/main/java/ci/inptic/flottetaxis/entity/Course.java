@@ -1,21 +1,19 @@
 package ci.inptic.flottetaxis.entity;
 
-import jakarta.persistence.*;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
-import java.util.ArrayList;
-import java.util.List;
 
-@Entity
-@Table(name = "courses")
+@Document("courses")
 public class Course {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
 
     @NotBlank
     private String depart;
@@ -26,47 +24,34 @@ public class Course {
     @Positive
     private Integer kilometres;
 
-    @Column(precision = 12, scale = 2)
     private BigDecimal prixBase;
 
-    @Column(precision = 12, scale = 2)
     private BigDecimal prixKilometre;
 
-    @Column(precision = 12, scale = 2)
     private BigDecimal tarif;
 
-    @Column(nullable = false, columnDefinition = "integer default 0")
     private int passagersTransportes;
 
-    @Column(nullable = false, columnDefinition = "integer default 0")
     private int passagersSortis;
 
-    @Column(name = "passagers_a_lord", nullable = false, columnDefinition = "integer default 0")
     private int passagersALord;
 
     @NotNull
     private LocalDateTime dateCourse;
 
     @NotNull
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "chauffeur_id")
+    @DBRef
     private Chauffeur chauffeur;
 
     @NotNull
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "vehicule_id")
+    @DBRef
     private Vehicule vehicule;
 
-    @ManyToOne
-    @JoinColumn(name = "journal_conduite_id")
+    @DBRef
     private JournalConduite journalConduite;
 
-    @OneToMany(mappedBy = "course", cascade = CascadeType.ALL, orphanRemoval = true)
-    @OrderBy("dateHeure DESC")
-    private List<EvenementPassager> evenementsPassagers = new ArrayList<>();
-
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
     public String getDepart() { return depart; }
     public void setDepart(String depart) { this.depart = depart; }
     public String getArrivee() { return arrivee; }
@@ -93,5 +78,4 @@ public class Course {
     public void setVehicule(Vehicule vehicule) { this.vehicule = vehicule; }
     public JournalConduite getJournalConduite() { return journalConduite; }
     public void setJournalConduite(JournalConduite journalConduite) { this.journalConduite = journalConduite; }
-    public List<EvenementPassager> getEvenementsPassagers() { return evenementsPassagers; }
 }

@@ -2,6 +2,7 @@ package ci.inptic.flottetaxis.config;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.userdetails.User;
@@ -30,17 +31,24 @@ public class SecurityConfig {
     }
 
     @Bean
-    UserDetailsService userDetailsService(PasswordEncoder encoder) {
-        var gestionnaire = User.withUsername("gestionnaire")
-                .password(encoder.encode("gestionnaire123"))
+    UserDetailsService userDetailsService(
+            PasswordEncoder encoder,
+            @Value("${app.security.demo.gestionnaire.username:gestionnaire}") String gestionnaireNom,
+            @Value("${app.security.demo.gestionnaire.password:gestionnaire123}") String gestionnaireMotDePasse,
+            @Value("${app.security.demo.chauffeur.username:chauffeur}") String chauffeurNom,
+            @Value("${app.security.demo.chauffeur.password:chauffeur123}") String chauffeurMotDePasse,
+            @Value("${app.security.demo.mecanicien.username:mecanicien}") String mecanicienNom,
+            @Value("${app.security.demo.mecanicien.password:mecanicien123}") String mecanicienMotDePasse) {
+        var gestionnaire = User.withUsername(gestionnaireNom)
+                .password(encoder.encode(gestionnaireMotDePasse))
                 .roles("GESTIONNAIRE")
                 .build();
-        var chauffeur = User.withUsername("chauffeur")
-                .password(encoder.encode("chauffeur123"))
+        var chauffeur = User.withUsername(chauffeurNom)
+                .password(encoder.encode(chauffeurMotDePasse))
                 .roles("CHAUFFEUR")
                 .build();
-        var mecanicien = User.withUsername("mecanicien")
-                .password(encoder.encode("mecanicien123"))
+        var mecanicien = User.withUsername(mecanicienNom)
+                .password(encoder.encode(mecanicienMotDePasse))
                 .roles("MECANICIEN")
                 .build();
         return new InMemoryUserDetailsManager(gestionnaire, chauffeur, mecanicien);

@@ -120,7 +120,7 @@ public class VehiculeController {
     }
 
     @GetMapping("/{id}/modifier")
-    public String modifier(@PathVariable Long id, Model model) {
+    public String modifier(@PathVariable String id, Model model) {
         Vehicule vehicule = repository.findById(id).orElseThrow();
         model.addAttribute("vehicule", vehicule);
         preparerFormulaire(model, vehicule.getPhotoFilename());
@@ -128,7 +128,7 @@ public class VehiculeController {
     }
 
     @PostMapping("/{id}/supprimer")
-    public String supprimer(@PathVariable Long id, Authentication authentication) {
+    public String supprimer(@PathVariable String id, Authentication authentication) {
         String photo = repository.findById(id).orElseThrow().getPhotoFilename();
         repository.deleteById(id);
         photoStorageService.delete(photo);

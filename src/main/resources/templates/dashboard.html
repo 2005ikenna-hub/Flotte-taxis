@@ -186,6 +186,26 @@
             </div>
         </div>
     </section>
+    <section class="mt-4" aria-labelledby="rentabilite-titre">
+        <h2 id="rentabilite-titre" class="h4 mb-2">Rentabilité indicative par véhicule</h2>
+        <p class="text-muted">Recettes des courses moins les coûts de maintenance saisis. Ce solde ne comprend pas le carburant, l'assurance ni les autres charges.</p>
+        <div class="table-responsive">
+            <table class="table table-striped">
+                <thead><tr><th>Véhicule</th><th>Recettes</th><th>Maintenance</th><th>Solde après maintenance</th></tr></thead>
+                <tbody>
+                <tr th:each="rentabilite : ${rentabiliteVehicules}">
+                    <td th:text="${rentabilite.immatriculation()}"></td>
+                    <td th:text="${#numbers.formatDecimal(rentabilite.recettes(), 1, 'POINT', 2, 'COMMA') + ' FCFA'}"></td>
+                    <td th:text="${#numbers.formatDecimal(rentabilite.coutsMaintenance(), 1, 'POINT', 2, 'COMMA') + ' FCFA'}"></td>
+                    <td th:text="${#numbers.formatDecimal(rentabilite.soldeApresMaintenance(), 1, 'POINT', 2, 'COMMA') + ' FCFA'}"></td>
+                </tr>
+                <tr th:if="${#lists.isEmpty(rentabiliteVehicules)}">
+                    <td colspan="4" class="text-muted">Ajoutez des véhicules, courses et coûts de maintenance pour afficher l'indicateur.</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
     <div class="mt-4 d-flex flex-wrap gap-2">
         <a class="btn btn-primary" sec:authorize="hasRole('GESTIONNAIRE')" th:href="@{/vehicules}">Gérer les véhicules</a>
         <a class="btn btn-outline-primary" sec:authorize="hasRole('GESTIONNAIRE')" th:href="@{/chauffeurs}">Gérer les chauffeurs</a>

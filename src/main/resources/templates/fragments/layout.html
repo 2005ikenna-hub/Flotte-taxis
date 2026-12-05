@@ -32,7 +32,6 @@
                 <li class="nav-item" sec:authorize="hasAnyRole('GESTIONNAIRE', 'MECANICIEN')"><a class="nav-link" th:href="@{/maintenances}">Maintenances</a></li>
                 <li class="nav-item" sec:authorize="hasRole('GESTIONNAIRE')"><a class="nav-link" th:href="@{/documents}">Documents</a></li>
                 <li class="nav-item" sec:authorize="hasRole('GESTIONNAIRE')"><a class="nav-link" th:href="@{/journal-actions}">Journal</a></li>
-                <li class="nav-item" sec:authorize="hasRole('GESTIONNAIRE')"><a class="nav-link" th:href="@{/parametres/email}">Email</a></li>
             </ul>
             <span class="navbar-text me-3" sec:authentication="name"></span>
             <form th:action="@{/logout}" method="post">

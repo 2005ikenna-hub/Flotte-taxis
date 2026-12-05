@@ -1,22 +1,19 @@
 package ci.inptic.flottetaxis.entity;
 
-import jakarta.persistence.*;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
 
 import java.time.LocalDateTime;
 
-@Entity
-@Table(name = "journaux_conduite", indexes = {
-        @Index(name = "idx_journal_chauffeur_actif", columnList = "chauffeur_id,date_fin"),
-        @Index(name = "idx_journal_vehicule_actif", columnList = "vehicule_id,date_fin")
-})
+@Document("journaux_conduite")
 public class JournalConduite {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
 
     @NotNull
     private LocalDateTime dateDebut;
@@ -24,7 +21,6 @@ public class JournalConduite {
     private LocalDateTime dateFin;
 
     @PositiveOrZero
-    @Column(nullable = false)
     private int kilometrageDepart;
 
     @PositiveOrZero
@@ -32,19 +28,16 @@ public class JournalConduite {
 
     @Min(0)
     @Max(100)
-    @Column(nullable = false)
     private int carburantDepart;
 
     @Min(0)
     @Max(100)
     private Integer carburantFin;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "chauffeur_id")
+    @DBRef
     private Chauffeur chauffeur;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "vehicule_id")
+    @DBRef
     private Vehicule vehicule;
 
     private Long kilometresParcourus = 0L;
@@ -55,8 +48,8 @@ public class JournalConduite {
 
     private Long nombreCourses = 0L;
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
     public LocalDateTime getDateDebut() { return dateDebut; }
     public void setDateDebut(LocalDateTime dateDebut) { this.dateDebut = dateDebut; }
     public LocalDateTime getDateFin() { return dateFin; }

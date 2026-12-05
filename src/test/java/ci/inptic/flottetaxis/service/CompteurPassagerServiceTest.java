@@ -14,8 +14,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.util.Optional;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
@@ -37,31 +35,41 @@ class CompteurPassagerServiceTest {
     @BeforeEach
     void preparerCourse() {
         course = new Course();
-        when(courseRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(course));
     }
 
     @Test
     void entreeAugmenteLeTotalEtLeNombreABord() {
+        when(courseRepository.enregistrerPassageAtomique("course-1", DirectionPassager.ENTREE))
+                .thenAnswer(invocation -> {
+                    course.setPassagersTransportes(course.getPassagersTransportes() + 1);
+                    course.setPassagersALord(course.getPassagersALord() + 1);
+                    return course;
+                });
         when(evenementRepository.save(any(EvenementPassager.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
         EvenementPassager evenement = service.enregistrer(
-                1L, PortePassager.AVANT_DROITE, DirectionPassager.ENTREE, "chauffeur");
+                "course-1", PortePassager.AVANT_DROITE, DirectionPassager.ENTREE, "chauffeur");
 
         assertEquals(1, course.getPassagersTransportes());
         assertEquals(1, course.getPassagersALord());
         assertEquals(PortePassager.AVANT_DROITE, evenement.getPorte());
         assertEquals("chauffeur", evenement.getEnregistrePar());
-        verify(courseRepository).save(course);
     }
 
     @Test
     void sortieDiminueLeNombreABordSansModifierLeTotalTransportes() {
         course.setPassagersTransportes(2);
         course.setPassagersALord(1);
+        when(courseRepository.enregistrerPassageAtomique("course-1", DirectionPassager.SORTIE))
+                .thenAnswer(invocation -> {
+                    course.setPassagersSortis(course.getPassagersSortis() + 1);
+                    course.setPassagersALord(course.getPassagersALord() - 1);
+                    return course;
+                });
         when(evenementRepository.save(any(EvenementPassager.class)))
                 .thenAnswer(invocation -> invocation.getArgument(0));
 
-        service.enregistrer(1L, PortePassager.ARRIERE_DROITE, DirectionPassager.SORTIE, "chauffeur");
+        service.enregistrer("course-1", PortePassager.ARRIERE_DROITE, DirectionPassager.SORTIE, "chauffeur");
 
         assertEquals(2, course.getPassagersTransportes());
         assertEquals(1, course.getPassagersSortis());
@@ -70,10 +78,11 @@ class CompteurPassagerServiceTest {
 
     @Test
     void refuseUneSortieQuandAucunPassagerNestABord() {
+        when(courseRepository.enregistrerPassageAtomique("course-1", DirectionPassager.SORTIE))
+                .thenThrow(new CompteurPassagerException("Aucun passager n'est actuellement à bord."));
         assertThrows(CompteurPassagerException.class, () ->
-                service.enregistrer(1L, PortePassager.ARRIERE_GAUCHE, DirectionPassager.SORTIE, "chauffeur"));
+                service.enregistrer("course-1", PortePassager.ARRIERE_GAUCHE, DirectionPassager.SORTIE, "chauffeur"));
 
-        verify(courseRepository, never()).save(any(Course.class));
         verify(evenementRepository, never()).save(any(EvenementPassager.class));
     }
 }

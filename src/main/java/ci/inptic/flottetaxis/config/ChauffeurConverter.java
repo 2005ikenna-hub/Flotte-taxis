@@ -19,8 +19,7 @@ public class ChauffeurConverter implements Converter<String, Chauffeur> {
         if (source == null || source.isBlank()) {
             return null;
         }
-        long id = Long.parseLong(source);
-        return repository.findById(id)
+        return repository.findById(source)
                 .orElseThrow(() -> new ResourceNotFoundException("Chauffeur introuvable."));
     }
 }

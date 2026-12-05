@@ -1,26 +1,20 @@
 package ci.inptic.flottetaxis.entity;
 
-import jakarta.persistence.*;
-
 import java.time.LocalDateTime;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.Document;
 
-@Entity
-@Table(name = "journaux_actions")
+@Document("journaux_actions")
 public class JournalAction {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
 
-    @Column(nullable = false)
     private String nomUtilisateur;
 
-    @Column(nullable = false)
     private String action;
 
-    @Column(nullable = false)
     private String cible;
 
-    @Column(nullable = false)
     private LocalDateTime dateAction;
 
     public JournalAction() {
@@ -34,7 +28,7 @@ public class JournalAction {
         this.dateAction = LocalDateTime.now();
     }
 
-    public Long getId() { return id; }
+    public String getId() { return id; }
     public String getNomUtilisateur() { return nomUtilisateur; }
     public String getAction() { return action; }
     public String getCible() { return cible; }

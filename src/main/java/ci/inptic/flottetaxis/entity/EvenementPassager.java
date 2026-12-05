@@ -1,36 +1,28 @@
 package ci.inptic.flottetaxis.entity;
 
-import jakarta.persistence.*;
-
 import java.time.LocalDateTime;
+import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.mapping.DBRef;
+import org.springframework.data.mongodb.core.mapping.Document;
 
-@Entity
-@Table(name = "evenements_passagers")
+@Document("evenements_passagers")
 public class EvenementPassager {
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    private String id;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private PortePassager porte;
 
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private DirectionPassager direction;
 
-    @Column(nullable = false)
     private LocalDateTime dateHeure = LocalDateTime.now();
 
-    @Column(nullable = false)
     private String enregistrePar;
 
-    @ManyToOne(optional = false)
-    @JoinColumn(name = "course_id")
+    @DBRef
     private Course course;
 
-    public Long getId() { return id; }
-    public void setId(Long id) { this.id = id; }
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
     public PortePassager getPorte() { return porte; }
     public void setPorte(PortePassager porte) { this.porte = porte; }
     public DirectionPassager getDirection() { return direction; }

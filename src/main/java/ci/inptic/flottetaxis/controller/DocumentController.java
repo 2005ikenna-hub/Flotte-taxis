@@ -54,21 +54,21 @@ public class DocumentController {
     }
 
     @PostMapping("/{id}/supprimer")
-    public String supprimer(@PathVariable Long id, Authentication authentication) {
+    public String supprimer(@PathVariable String id, Authentication authentication) {
         repository.deleteById(id);
         journalActionService.enregistrer(authentication.getName(), "Suppression", "Document #" + id);
         return "redirect:/documents";
     }
 
     @GetMapping("/{id}/modifier")
-    public String modifier(@PathVariable Long id, Model model) {
+    public String modifier(@PathVariable String id, Model model) {
         model.addAttribute("document", repository.findById(id).orElseThrow());
         model.addAttribute("vehicules", vehiculeRepository.findAll());
         return "documents/formulaire";
     }
 
     @PostMapping("/{id}/modifier")
-    public String modifier(@PathVariable Long id, @Valid @ModelAttribute("document") Document document,
+    public String modifier(@PathVariable String id, @Valid @ModelAttribute("document") Document document,
                            BindingResult result, Model model, Authentication authentication) {
         document.setId(id);
         if (result.hasErrors()) {
