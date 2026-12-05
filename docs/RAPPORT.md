@@ -210,7 +210,7 @@ Ces extraits illustrent des règles métier précises ; les versions complètes 
 
 ### 4.4 Configuration et démarrage
 
-La connexion à MongoDB est définie par `MONGODB_URI`. En l'absence de cette variable, l'application utilise une instance locale sur `localhost:27017`. Les fichiers utilisateurs et chauffeurs sont conservés dans le dossier `uploads` par défaut, configurable avec `APP_UPLOAD_DIR`. Un `Dockerfile` et un blueprint Render sont fournis pour faciliter l'hébergement ; le déploiement effectif exige encore d'envoyer le code sur GitHub puis de fournir les secrets Atlas et les mots de passe dans Render. Le dossier d'images du service gratuit est temporaire.
+La connexion à MongoDB est définie par `MONGODB_URI` et la base par `MONGODB_DATABASE` (valeur par défaut : `flotte_taxis`). En l'absence d'URI, l'application utilise une instance locale sur `localhost:27017`. Les fichiers utilisateurs et chauffeurs sont conservés dans le dossier `uploads` par défaut, configurable avec `APP_UPLOAD_DIR`. Un `Dockerfile` et un blueprint Render sont fournis pour faciliter l'hébergement ; le déploiement effectif exige encore d'envoyer le code sur GitHub puis de fournir les secrets Atlas et les mots de passe dans Render. Le dossier d'images du service gratuit est temporaire.
 
 Les opérations de journée, de maintenance et de comptage qui modifient plusieurs documents sont entourées de transactions MongoDB. Elles nécessitent une base configurée en replica set ; MongoDB Atlas fournit cette topologie. Les comptes de démonstration sont configurables avec des variables d'environnement `DEMO_*` et leurs mots de passe ne sont pas codés dans la classe de sécurité.
 

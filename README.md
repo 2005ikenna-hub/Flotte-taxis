@@ -26,6 +26,7 @@ $env:MONGODB_URI='mongodb+srv://UTILISATEUR:MOT_DE_PASSE@CLUSTER.mongodb.net/flo
 ```
 
 Remplace les valeurs d'exemple par celles fournies par Atlas. Si le mot de passe contient des caractères spéciaux, encode-les pour une URL. Ne partage pas l'URI et ne l'enregistre pas dans Git. MongoDB crée la base et les collections au fur et à mesure des premiers enregistrements.
+La base utilisée par défaut est `flotte_taxis` (variable facultative `MONGODB_DATABASE`). L'URI peut donc se terminer par `.mongodb.net/` sans nom de base, ou inclure `/flotte_taxis`.
 Les photos des chauffeurs et des véhicules peuvent être ajoutées ou remplacées depuis leurs formulaires.
 Les fichiers JPG et PNG (5 Mo maximum) sont enregistrés dans le dossier `uploads` du projet.
 Pour choisir un autre emplacement, définissez la variable d'environnement `APP_UPLOAD_DIR`.
